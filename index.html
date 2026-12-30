@@ -598,7 +598,7 @@ body.editing .edthint{display:block}
   <!-- ============ 3 周维度 ============ -->
   <section class="panel" id="p-week">
     <div class="sec-h"><span class="no">3</span><h2>周维度数据对比</h2>
-      <span class="desc">A/B 两组 ISO 周环比 · 整体 / 投放人群 / 竞品品牌 / 关键词 / 跨品类目 + 人群策略变化</span>
+      <span class="desc">A/B 两组 ISO 周环比 · 全部显示涨幅百分比 · 整体 / 投放人群 / 竞品品牌 / 关键词 / 跨品类目 + 人群策略变化</span>
       <span class="right" id="wkScope"></span></div>
 
     <div class="card">
@@ -608,12 +608,12 @@ body.editing .edthint{display:block}
     </div>
 
     <div class="card">
-      <div class="ctitle"><h3>整体数据环比</h3><span class="hint">环比核心看 ROI（点差）与率指标，付款金额等只列 A/B 规模值</span></div>
+      <div class="ctitle"><h3>整体数据环比</h3><span class="hint">全部显示涨幅百分比 (A−B)/B，不显示绝对值与点差</span></div>
       <div id="wkOverview"></div>
     </div>
 
     <div class="card">
-      <div class="ctitle"><h3>人群数据环比</h3><span class="hint">切换投放人群 / 人群分类，按 |ΔROI| 从高到低</span></div>
+      <div class="ctitle"><h3>人群数据环比</h3><span class="hint">切换投放人群 / 人群分类，显示全部人群，按 |ROI 涨幅| 从高到低</span></div>
       <div id="wkAud"></div>
     </div>
 
@@ -651,7 +651,7 @@ body.editing .edthint{display:block}
     </div>
 
     <div class="card">
-      <div class="ctitle"><h3>投放数据汇总</h3><span class="hint">环比核心看 ROI（点差）与率指标，付款金额等只列 A/B 规模值</span></div>
+      <div class="ctitle"><h3>投放数据汇总</h3><span class="hint">全部显示涨幅百分比 (A−B)/B，不显示绝对值与点差</span></div>
       <div id="cmpOverview"></div>
     </div>
 
@@ -3653,7 +3653,21 @@ function renderEBText(){
 /* =========================================================
    周维度数据对比（A 组周 vs B 组周，可自定义选周）
    ISO 周从日期派生；整体 / 投放人群 / 竞品品牌 / 关键词 / 跨品类目 + 人群策略变化
+   环比口径：全部显示涨幅百分比 (A−B)/|B|，不显示绝对值与点差
    ========================================================= */
+/* 涨幅百分比：A 相对 B 的变化率；B<=0 或 A/B 任一非有限值返回 NaN */
+function pctChg(a,b){
+  if(!isFinite(a)||!isFinite(b)||b<=0) return NaN;
+  return (a-b)/b*100;
+}
+function pctFmt(v){
+  if(!isFinite(v)) return '—';
+  return (v>0?'+':'')+v.toFixed(1)+'%';
+}
+function pctSpan(v){
+  if(!isFinite(v)) return '—';
+  return '<span style="color:'+(v>=0?'#12855a':'#c8362f')+';font-weight:700">'+pctFmt(v)+'</span>';
+}
 function isoWeek(ds){
   // ISO 8601：第 1 周 = 含当年第一个周四的那周；以周四为基准周年
   var d=new Date(ds+'T00:00:00Z');
@@ -3719,14 +3733,14 @@ function wkGroup(rows, keyIdx, dictName, lv2t){
   });
   return out;
 }
-/* ΔROI 中轴图：右绿=ROI 提升，左红=ROI 下降；横轴按本维度最大 |ΔROI| 自适应，不再被压扁 */
+/* 涨幅中轴图：右绿=ROI 提升，左红=ROI 下降；横轴=涨幅百分比，自适应整齐刻度，显示全部条目 */
 function wkDeltaSvg(items, opt){
   opt=opt||{};
-  if(!items.length) return '<div class="empty">当前对比下没有可计算 ROI 环比的条目</div>';
-  var W=1040, lw=opt.lw||150, rw=opt.rw||116, T=30, B=34, rh=opt.rh||26;
+  if(!items.length) return '<div class="empty">当前对比下没有可计算涨幅的条目</div>';
+  var W=1040, lw=opt.lw||150, rw=opt.rw||116, T=30, B=34, rh=opt.rh||24;
   var H=T+items.length*rh+B, bw=W-lw-rw, zero=lw+bw/2;
-  var mx=0.5;
-  items.forEach(function(d){ mx=Math.max(mx, Math.abs(d.dRoi||0)); });
+  var mx=1;
+  items.forEach(function(d){ mx=Math.max(mx, Math.abs(d.pct||0)); });
   mx=mx*1.12;
   // 取「1/2/5 × 10^k」的整齐刻度上限，保证刻度不丑
   var mag=Math.pow(10, Math.floor(Math.log10(mx))), nice=mx/mag;
@@ -3739,25 +3753,23 @@ function wkDeltaSvg(items, opt){
   [-1,-0.5,0,0.5,1].forEach(function(t){
     var x=zero+bw/2*t, val=mx*t;
     s+=gridLine(x, H-B+4, '#f2f5fa');
-    s+=txt(x, H-B+18, (val>0?'+':'')+(Math.abs(val)>=10? Math.round(val):n1(val)), {anchor:'middle', size:9});
+    s+=txt(x, H-B+18, pctFmt(val), {anchor:'middle', size:9});
   });
   items.forEach(function(d,i){
-    var y=T+i*rh, cy=y+rh/2, v=d.dRoi;
-    var nm=d.label.length>(opt.maxLab||11)? d.label.slice(0,(opt.maxLab||11)-1)+'…':d.label;
+    var y=T+i*rh, cy=y+rh/2, v=d.pct;
+    var nm=d.label.length>(opt.maxLab||13)? d.label.slice(0,(opt.maxLab||13)-1)+'…':d.label;
     s+=txt(lw-8, cy+3.5, nm, {anchor:'end', size:10.5, fill:'#3c4d63', weight:600});
     var color=v>=0?'#12855a':'#c8362f';
     var w=Math.abs(v)/mx*(bw/2), x=v>=0? zero : zero-w;
     if(w<1.5) w=1.5;
-    s+='<rect x="'+x.toFixed(1)+'" y="'+(y+4)+'" width="'+w.toFixed(1)+'" height="'+(rh-8)+'" rx="3" fill="'+color+'"'+
-       tip('<b>'+esc(d.label)+'</b><br>A ROI '+roiF(d.aRoi)+'　B ROI '+roiF(d.bRoi)+'<br>ROI 环比 '+(v>0?'+':'')+n2(v)+
-           '<br>A 付款 '+wan(d.aG)+' 万 / B 付款 '+wan(d.bG)+' 万')+'/>';
-    var lab=(v>0?'+':'')+n2(v);
-    s+=txt(v>=0? Math.min(W-rw-2, x+w+5) : Math.max(lw+2, x-5), cy+3.5, lab,
+    s+='<rect x="'+x.toFixed(1)+'" y="'+(y+3)+'" width="'+w.toFixed(1)+'" height="'+(rh-6)+'" rx="3" fill="'+color+'"'+
+       tip('<b>'+esc(d.label)+'</b><br>A ROI '+roiF(d.aRoi)+'　B ROI '+roiF(d.bRoi)+'<br>ROI 涨幅 '+pctFmt(v))+'/>';
+    s+=txt(v>=0? Math.min(W-rw-2, x+w+5) : Math.max(lw+2, x-5), cy+3.5, pctFmt(v),
       {anchor:v>=0?'start':'end', size:9.5, fill:color, weight:700});
   });
   return svgWrap(W,H,s);
 }
-/* 单个维度的「A/B 对比表 + ΔROI 中轴图」：环比核心是 ROI，付款金额仅作规模参考 */
+/* 单个维度的「A/B 对比表 + 涨幅中轴图」：全部显示涨幅百分比，不显示绝对值 */
 function wkDimPanel(id, rowsA, rowsB, keyIdx, dictName, lv2t, title){
   var ga=wkGroup(rowsA,keyIdx,dictName,lv2t), gb=wkGroup(rowsB,keyIdx,dictName,lv2t);
   var map={};
@@ -3771,36 +3783,36 @@ function wkDimPanel(id, rowsA, rowsB, keyIdx, dictName, lv2t, title){
       label:k, aG:aG, bG:bG, aK:aK, bK:bK,
       aS:a?a.S:0, bS:b?b.S:0, aN:a?a.N:0, bN:b?b.N:0,
       aRoi:aRoi, bRoi:bRoi,
-      dRoi:(isFinite(aRoi)&&isFinite(bRoi))? aRoi-bRoi : NaN,
+      pct:pctChg(aRoi,bRoi),
+      pctG:pctChg(aG,bG), pctK:pctChg(aK,bK),
+      pctS:pctChg(a?a.S:0,b?b.S:0), pctN:pctChg(a?a.N:0,b?b.N:0),
       isNew:(bG<=0 && aG>0), isGone:(aG<=0 && bG>0)
     };
   });
   if(!items.length) return '<div class="empty">当前选周下没有「'+esc(title)+'」维度的数据</div>';
-  // 中轴图：只画两边都有 ROI 的项，按 |ΔROI| 取 Top10，再按 ΔROI 排序
-  var forChart=items.filter(function(d){return isFinite(d.dRoi);})
-    .sort(function(x,y){ return Math.abs(y.dRoi)-Math.abs(x.dRoi); })
-    .slice(0,10).sort(function(x,y){ return y.dRoi-x.dRoi; });
+  // 中轴图：显示全部可算涨幅的条目，按涨幅从高到低
+  var forChart=items.filter(function(d){return isFinite(d.pct);})
+    .sort(function(x,y){ return y.pct-x.pct; });
+  var colPct=function(v,row){
+    if(row.isNew) return '<span style="color:#12855a;font-weight:700">新增</span>';
+    if(row.isGone) return '<span style="color:#c8362f;font-weight:700">停投</span>';
+    return pctSpan(v);
+  };
   var cols=[
     {k:'label',t:title,align:'l',w:150},
-    {k:'aRoi',t:'A ROI',strong:true,f:function(v){return roiF(v);}},
-    {k:'bRoi',t:'B ROI',f:function(v){return roiF(v);}},
-    {k:'dRoi',t:'ROI 环比',strong:true,f:function(v,row){
-      if(row.isNew) return '<span style="color:#12855a;font-weight:700">新增</span>';
-      if(row.isGone) return '<span style="color:#c8362f;font-weight:700">停投</span>';
-      return isFinite(v)? '<span style="color:'+(v>=0?'#12855a':'#c8362f')+';font-weight:700">'+(v>0?'+':'')+n2(v)+'</span>' : '—';
-    }},
-    {k:'aG',t:'A 付款(万)',f:function(v){return wan(v);}},
-    {k:'bG',t:'B 付款(万)',f:function(v){return wan(v);}},
-    {k:'aK',t:'A 成本(万)',f:function(v){return wan(v);}},
-    {k:'aS',t:'A 送达',f:function(v){return nf(v);}}
+    {k:'pct',t:'ROI 涨幅',strong:true,f:colPct},
+    {k:'pctG',t:'付款涨幅',f:colPct},
+    {k:'pctK',t:'成本涨幅',f:colPct},
+    {k:'pctS',t:'送达涨幅',f:colPct},
+    {k:'pctN',t:'新客涨幅',f:colPct}
   ];
   var tblRows=items.map(function(d){
-    d.absD = isFinite(d.dRoi)? Math.abs(d.dRoi) : (d.isNew||d.isGone? 1e6 : -1);
+    d.absD = isFinite(d.pct)? Math.abs(d.pct) : (d.isNew||d.isGone? 1e6 : -1);
     return d;
   }).sort(function(x,y){ return y.absD - x.absD; });
-  var cmp=items.filter(function(d){return isFinite(d.dRoi);}).length;
+  var cmp=items.filter(function(d){return isFinite(d.pct);}).length;
   return '<div class="wk-sub">'+
-    '<div class="wk-sub-h"><b>'+esc(title)+'</b><span class="note">A/B 两组合计 '+items.length+' 个取值（'+cmp+' 个可算 ROI 环比）· ROI 环比 = A ROI − B ROI（点差），付款金额仅作规模参考；下图取 |ΔROI| 最显著的 '+forChart.length+' 项</span></div>'+
+    '<div class="wk-sub-h"><b>'+esc(title)+'</b><span class="note">A/B 两组合计 '+items.length+' 个取值（'+cmp+' 个可算涨幅）· 全部显示涨幅百分比 (A−B)/B，不显示绝对值；下图覆盖全部 '+forChart.length+' 项</span></div>'+
     wkDeltaSvg(forChart, {leftName:'B 组（'+(WK_B.length?WK_B.map(function(x){return x.slice(5);}).join('、'):'未选')+'）← ROI 下降', rightName:'ROI 提升 → A 组（'+(WK_A.length?WK_A.map(function(x){return x.slice(5);}).join('、'):'未选')+'）'})+
     '<div style="margin-top:10px">'+tableHTML(id, cols, tblRows, {sortKey:'absD', sortDir:-1})+'</div>'+
     '</div>';
@@ -3838,18 +3850,18 @@ function buildWeekStrategy(rowsA, rowsB){
   }
   if(added.length){
     p.push('<p><b>新增投放（'+added.length+' 个）</b>：'+added.slice(0,6).map(function(d){
-      return '「'+esc(d.label)+'」付款 '+wan(d.G)+' 万、ROI '+roiF(d.roi);
+      return '「'+esc(d.label)+'」ROI '+roiF(d.roi);
     }).join('；')+'。'+(added.length>6?'等共 '+added.length+' 个。':'')+'</p>');
   }
   if(dropped.length){
     p.push('<p><b>停投/撤量（'+dropped.length+' 个）</b>：'+dropped.slice(0,6).map(function(d){
-      return '「'+esc(d.label)+'」B 组付款 '+wan(d.G)+' 万、ROI '+roiF(d.roi);
+      return '「'+esc(d.label)+'」B 组 ROI '+roiF(d.roi);
     }).join('；')+'。'+(dropped.length>6?'等共 '+dropped.length+' 个。':'')+'</p>');
   }
   if(shifted.length){
     p.push('<p><b>明显调量（'+shifted.length+' 个）</b>：'+shifted.slice(0,6).map(function(d){
       return '「'+esc(d.label)+'」成本占比 '+(d.dSh>0?'+':'')+(d.dSh*100).toFixed(1)+'pt'+
-        '（ROI '+roiF(d.bRoi)+' → '+roiF(d.aRoi)+'）';
+        '（ROI 涨幅 '+pctFmt(pctChg(d.aRoi,d.bRoi))+'）';
     }).join('；')+'。'+(shifted.length>6?'等共 '+shifted.length+' 个。':'')+'</p>');
   }
   var verdict=[];
@@ -3857,7 +3869,7 @@ function buildWeekStrategy(rowsA, rowsB){
   if(goodAdd.length) verdict.push('新增人群里有 '+goodAdd.length+' 个 ROI 高于本周整体（'+roiF(totA.G/totA.K)+'），属于有效的拉新/转化补充');
   else if(added.length) verdict.push('新增人群整体 ROI 未跑赢本周均值（'+roiF(totA.G/totA.K)+'），需看后续放量的效率');
   var badShift=shifted.filter(function(d){return d.dSh>0 && isFinite(d.aRoi)&&isFinite(d.bRoi)&&d.aRoi<d.bRoi;});
-  if(badShift.length) verdict.push('有 '+badShift.length+' 个放量人群效率反而下滑（如「'+esc(badShift[0].label)+'」ROI '+roiF(badShift[0].bRoi)+'→'+roiF(badShift[0].aRoi)+'），是本轮效率拖累点');
+  if(badShift.length) verdict.push('有 '+badShift.length+' 个放量人群效率反而下滑（如「'+esc(badShift[0].label)+'」ROI 涨幅 '+pctFmt(pctChg(badShift[0].aRoi,badShift[0].bRoi))+'），是本轮效率拖累点');
   if(verdict.length) p.push('<p><b>判断</b>：'+verdict.join('；')+'。</p>');
   return p.join('');
 }
@@ -3898,33 +3910,24 @@ function renderWeek(){
     });
     return;
   }
-  var rate=function(x,y){ return (isFinite(x)&&isFinite(y)&&y!==0)? (x-y)/y : NaN; };
-  var dlt=function(x,y){ return (isFinite(x)&&isFinite(y))? x-y : NaN; };
-  var fmtRate=function(v){ return isFinite(v)? (v>0?'+':'')+(v*100).toFixed(1)+'%' : '—'; };
-  // 量级指标只给 A/B 值、不做环比；核心环比是 ROI（点差），率指标用百分点
-  var card=function(name,val,prev,cur,prevV,isRate,withDelta){
-    var em;
-    if(withDelta){
-      var dv = isRate? dlt(cur,prevV) : cur-prevV;
-      var cls = !isFinite(dv)? '' : (dv>0.0005?' g':(dv<-0.0005?' b':''));
-      var txt2 = !isFinite(dv)? '无环比' : (isRate? ((dv>0?'+':'')+dv.toFixed(2)+'pt') : ((dv>0?'+':'')+n2(dv)));
-      em='<em class="'+cls.trim()+'">B '+prev+'　环比 '+txt2+'</em>';
-    } else {
-      em='<em>B 组 '+prev+'</em>';
-    }
-    return '<div class="ac"><i>'+name+'</i><b>'+val+'</b>'+em+'</div>';
+  // 全部指标统一显示涨幅百分比 (A−B)/B，不显示绝对值
+  var card=function(name,aVal,bVal){
+    var p=pctChg(aVal,bVal);
+    var cls=!isFinite(p)? '' : (p>0.05?' g':(p<-0.05?' b':''));
+    return '<div class="ac"><i>'+name+'</i><b>'+pctFmt(p)+'</b>'+
+      '<em class="'+cls.trim()+'">相对 B 组涨幅'+(isFinite(p)?'':'（B 为 0）')+'</em></div>';
   };
   $('#wkOverview').innerHTML='<div class="adj-head">'+
-    card('ROI（核心环比）', roiF(ma.roi), roiF(mb.roi), ma.roi, mb.roi, false, true)+
-    card('新客占比', pc(ma.newr), pc(mb.newr), ma.newr*100, mb.newr*100, true, true)+
-    card('付款转化率', pc(ma.pconv), pc(mb.pconv), ma.pconv*100, mb.pconv*100, true, true)+
-    card('送达成功', nf(a.S), nf(b.S), a.S, b.S, false, false)+
-    card('营销成本(万)', wan(a.K), wan(b.K), a.K, b.K, false, false)+
-    card('付款金额(万)', wan(a.G), wan(b.G), a.G, b.G, false, false)+
-    card('新客数', nf(a.N), nf(b.N), a.N, b.N, false, false)+
+    card('ROI 涨幅（核心）', ma.roi, mb.roi)+
+    card('新客占比涨幅', ma.newr, mb.newr)+
+    card('付款转化率涨幅', ma.pconv, mb.pconv)+
+    card('送达成功涨幅', a.S, b.S)+
+    card('营销成本涨幅', a.K, b.K)+
+    card('付款金额涨幅', a.G, b.G)+
+    card('新客数涨幅', a.N, b.N)+
     '</div>'+
-    '<div class="note" style="margin-top:8px">环比核心看 <b>ROI（A ROI − B ROI，点差）</b>与率指标；付款金额、送达、成本、新客数仅列 A/B 规模值，不做绝对值环比。A 组 '+rowsA.length+' 个投放单元、B 组 '+rowsB.length+' 个；'+
-    (WK_A.length!==WK_B.length? '<b>两组周数不同（'+WK_A.length+' vs '+WK_B.length+' 周），量级不可直接比，请重点看 ROI 与占比。</b>' : '两组周数相同。')+
+    '<div class="note" style="margin-top:8px">全部指标统一显示 <b>涨幅百分比 (A−B)/B</b>，B=0 时无法计算；不显示绝对值与点差。A 组 '+rowsA.length+' 个投放单元、B 组 '+rowsB.length+' 个；'+
+    (WK_A.length!==WK_B.length? '<b>两组周数不同（'+WK_A.length+' vs '+WK_B.length+' 周），量级涨幅受天数影响，请重点看 ROI 涨幅与占比涨幅。</b>' : '两组周数相同。')+
     '</div>';
   var dimNames={aud:'投放人群', cat:'人群分类'};
   $('#wkAud').innerHTML='<div class="wk-dim-h"><span class="seg" id="wkDimSeg"><button data-d="aud" class="'+(WK_DIM==='aud'?'on':'')+'">投放人群</button>'+
@@ -3936,6 +3939,36 @@ function renderWeek(){
   $('#wkXcat').innerHTML=wkDimPanel('wkTblXcat', rowsA, rowsB, 6, 'lv2', '跨品类目', '跨品类目');
   $('#wkStrategy').innerHTML=buildWeekStrategy(rowsA, rowsB);
 }
+
+/* 周模块交互（事件委托） */
+document.addEventListener('click', function(e){
+  var b=e.target.closest ? e.target.closest('.wk-pick') : null;
+  if(b){
+    var k=b.getAttribute('data-k'), grp=b.getAttribute('data-wk');
+    var arr=grp==='A'?WK_A:WK_B;
+    var idx=arr.indexOf(k);
+    if(idx>=0) arr.splice(idx,1); else arr.push(k);
+    renderWeek();
+    return;
+  }
+  var d=e.target.closest ? e.target.closest('#wkDimSeg button') : null;
+  if(d){ WK_DIM=d.getAttribute('data-d'); renderWeek(); }
+});
+
+/* 周模块交互（事件委托） */
+document.addEventListener('click', function(e){
+  var b=e.target.closest ? e.target.closest('.wk-pick') : null;
+  if(b){
+    var k=b.getAttribute('data-k'), grp=b.getAttribute('data-wk');
+    var arr=grp==='A'?WK_A:WK_B;
+    var idx=arr.indexOf(k);
+    if(idx>=0) arr.splice(idx,1); else arr.push(k);
+    renderWeek();
+    return;
+  }
+  var d=e.target.closest ? e.target.closest('#wkDimSeg button') : null;
+  if(d){ WK_DIM=d.getAttribute('data-d'); renderWeek(); }
+});
 
 /* 周模块交互（事件委托） */
 document.addEventListener('click', function(e){
@@ -4430,7 +4463,7 @@ $('#expBtn').addEventListener('click', function(){
 
 /* =========================================================
    周期环比（自定义起止日期，可精确到日；默认最近两个完整周 = 周环比）
-   A 组=本期，B 组=对比期；核心环比 = ROI 点差（A−B），率指标=百分点
+   A 组=本期，B 组=对比期；全部显示涨幅百分比 (A−B)/B，不显示绝对值与点差
    板块：投放数据汇总 / 投放人群 / 竞品品牌 / 跨品细拆人群及其细分类目
    ========================================================= */
 var CMP = null;   // {aFrom,aTo,bFrom,bTo,preset}
@@ -4480,7 +4513,7 @@ function cmpGroup(rows, keyIdx, dictName, lv2t, catName){
   });
   return out;
 }
-/* A/B 对比 + ΔROI 中轴图（复用 wkDeltaSvg 的自适应刻度） */
+/* A/B 对比 + 涨幅中轴图（复用 wkDeltaSvg 的自适应刻度，全部显示涨幅百分比） */
 function cmpDimPanel(id, rowsA, rowsB, keyIdx, dictName, lv2t, catName, title){
   var ga=cmpGroup(rowsA,keyIdx,dictName,lv2t,catName);
   var gb=cmpGroup(rowsB,keyIdx,dictName,lv2t,catName);
@@ -4495,52 +4528,51 @@ function cmpDimPanel(id, rowsA, rowsB, keyIdx, dictName, lv2t, catName, title){
       label:k, aG:aG, bG:bG, aK:aK, bK:bK,
       aS:a?a.S:0, bS:b?b.S:0, aN:a?a.N:0, bN:b?b.N:0,
       aRoi:aRoi, bRoi:bRoi,
-      dRoi:(isFinite(aRoi)&&isFinite(bRoi))? aRoi-bRoi : NaN,
+      pct:pctChg(aRoi,bRoi),
+      pctG:pctChg(aG,bG), pctK:pctChg(aK,bK),
+      pctS:pctChg(a?a.S:0,b?b.S:0), pctN:pctChg(a?a.N:0,b?b.N:0),
       isNew:(bG<=0 && aG>0), isGone:(aG<=0 && bG>0)
     };
   });
   if(!items.length) return '<div class="empty">当前周期下没有「'+esc(title)+'」维度的数据</div>';
-  var forChart=items.filter(function(d){return isFinite(d.dRoi);})
-    .sort(function(x,y){ return Math.abs(y.dRoi)-Math.abs(x.dRoi); })
-    .slice(0,10).sort(function(x,y){ return y.dRoi-x.dRoi; });
+  var forChart=items.filter(function(d){return isFinite(d.pct);})
+    .sort(function(x,y){ return y.pct-x.pct; });
+  var colPct=function(v,row){
+    if(row.isNew) return '<span style="color:#12855a;font-weight:700">新增</span>';
+    if(row.isGone) return '<span style="color:#c8362f;font-weight:700">停投</span>';
+    return pctSpan(v);
+  };
   var cols=[
     {k:'label',t:title,align:'l',w:150},
-    {k:'aRoi',t:'A ROI',strong:true,f:function(v){return roiF(v);}},
-    {k:'bRoi',t:'B ROI',f:function(v){return roiF(v);}},
-    {k:'dRoi',t:'ROI 环比',strong:true,f:function(v,row){
-      if(row.isNew) return '<span style="color:#12855a;font-weight:700">新增</span>';
-      if(row.isGone) return '<span style="color:#c8362f;font-weight:700">停投</span>';
-      return isFinite(v)? '<span style="color:'+(v>=0?'#12855a':'#c8362f')+';font-weight:700">'+(v>0?'+':'')+n2(v)+'</span>' : '—';
-    }},
-    {k:'aG',t:'A 付款(万)',f:function(v){return wan(v);}},
-    {k:'bG',t:'B 付款(万)',f:function(v){return wan(v);}},
-    {k:'aK',t:'A 成本(万)',f:function(v){return wan(v);}},
-    {k:'aS',t:'A 送达',f:function(v){return nf(v);}}
+    {k:'pct',t:'ROI 涨幅',strong:true,f:colPct},
+    {k:'pctG',t:'付款涨幅',f:colPct},
+    {k:'pctK',t:'成本涨幅',f:colPct},
+    {k:'pctS',t:'送达涨幅',f:colPct},
+    {k:'pctN',t:'新客涨幅',f:colPct}
   ];
   var tblRows=items.map(function(d){
-    d.absD = isFinite(d.dRoi)? Math.abs(d.dRoi) : (d.isNew||d.isGone? 1e6 : -1);
+    d.absD = isFinite(d.pct)? Math.abs(d.pct) : (d.isNew||d.isGone? 1e6 : -1);
     return d;
   }).sort(function(x,y){ return y.absD - x.absD; });
-  var cmp=items.filter(function(d){return isFinite(d.dRoi);}).length;
+  var cmp=items.filter(function(d){return isFinite(d.pct);}).length;
   var aTxt=cmpDateStr(CMP.aFrom,CMP.aTo), bTxt=cmpDateStr(CMP.bFrom,CMP.bTo);
   return '<div class="wk-sub">'+
-    '<div class="wk-sub-h"><b>'+esc(title)+'</b><span class="note">A/B 两组合计 '+items.length+' 个取值（'+cmp+' 个可算 ROI 环比）· ROI 环比 = A ROI − B ROI（点差），付款金额仅作规模参考；下图取 |ΔROI| 最显著的 '+forChart.length+' 项</span></div>'+
+    '<div class="wk-sub-h"><b>'+esc(title)+'</b><span class="note">A/B 两组合计 '+items.length+' 个取值（'+cmp+' 个可算涨幅）· 全部显示涨幅百分比 (A−B)/B，不显示绝对值；下图覆盖全部 '+forChart.length+' 项</span></div>'+
     wkDeltaSvg(forChart, {leftName:'B 组（'+bTxt+'）← ROI 下降', rightName:'ROI 提升 → A 组（'+aTxt+'）'})+
     '<div style="margin-top:10px">'+tableHTML(id, cols, tblRows, {sortKey:'absD', sortDir:-1})+'</div>'+
     '</div>';
 }
-/* 周期解读：敢下判断，点出效率变化主因与跨品细分类目极值 */
+/* 周期解读：敢下判断，点出效率变化主因与跨品细分类目极值（全部涨幅百分比） */
 function cmpNarrative(rowsA, rowsB, ma, mb, a, b){
-  var dRoi = (isFinite(ma.roi)&&isFinite(mb.roi)) ? ma.roi-mb.roi : NaN;
-  var dNew = (isFinite(ma.newr)&&isFinite(mb.newr)) ? (ma.newr-mb.newr)*100 : NaN;
+  var pRoi = pctChg(ma.roi, mb.roi);
+  var pNew = pctChg(ma.newr, mb.newr);
   var aTxt=cmpDateStr(CMP.aFrom,CMP.aTo), bTxt=cmpDateStr(CMP.bFrom,CMP.bTo);
   var da=cmpDays(CMP.aFrom,CMP.aTo), db=cmpDays(CMP.bFrom,CMP.bTo);
   var p=[];
-  p.push('<p>本期 A（'+aTxt+'，'+da+' 天）ROI <b>'+roiF(ma.roi)+'</b>，对比期 B（'+bTxt+'，'+db+' 天）ROI <b>'+roiF(mb.roi)+'</b>，'+
-    (isFinite(dRoi)? '<b>'+(dRoi>=0?'提升 ':'下滑 ')+Math.abs(dRoi).toFixed(2)+' 点</b>' : '无法计算 ROI 环比')+
-    '；新客占比 '+(isFinite(dNew)? (dNew>=0?'+':'')+dNew.toFixed(1)+'pt' : '—')+
-    '。'+(da!==db? '<b>两组天数不同（'+da+' vs '+db+' 天），送达/成本/付款金额等规模值不可直接比，请重点看 ROI 与率指标。</b>' : '两组天数相同，规模与效率均可直接对比。')+'</p>');
-  // 投放人群里 ROI 变动最大的
+  p.push('<p>本期 A（'+aTxt+'，'+da+' 天）对比对比期 B（'+bTxt+'，'+db+' 天）：ROI 涨幅 <b>'+pctFmt(pRoi)+'</b>'+
+    '；新客占比涨幅 '+pctFmt(pNew)+
+    '。'+(da!==db? '<b>两组天数不同（'+da+' vs '+db+' 天），规模涨幅受天数影响，请重点看 ROI 涨幅与占比涨幅。</b>' : '两组天数相同，涨幅可直接对比。')+'</p>');
+  // 投放人群里 ROI 涨幅变动最大的
   var ga=cmpGroup(rowsA,4,'aud'), gb=cmpGroup(rowsB,4,'aud');
   var pm={};
   ga.forEach(function(d){pm[d.label]={a:d};});
@@ -4549,13 +4581,13 @@ function cmpNarrative(rowsA, rowsB, ma, mb, a, b){
   Object.keys(pm).forEach(function(k){
     var o=pm[k], aa=o.a, bb=o.b;
     var ar=aa&&aa.K?aa.G/aa.K:NaN, br=bb&&bb.K?bb.G/bb.K:NaN;
-    if(isFinite(ar)&&isFinite(br)&&(aa.G>0||bb.G>0)) aud.push({label:k,d:ar-br,ar:ar,br:br,g:aa?aa.G:0});
+    var pc=pctChg(ar,br);
+    if(isFinite(pc)&&(aa.G>0||bb.G>0)) aud.push({label:k,d:pc,ar:ar,br:br});
   });
   aud.sort(function(x,y){return Math.abs(y.d)-Math.abs(x.d);});
   if(aud.length){
     var top=aud[0];
-    p.push('<p><b>投放人群</b>中 ROI 变动最显著的是「'+esc(top.label)+'」（'+n2(top.br)+' → '+n2(top.ar)+'，"'+
-      (top.d>=0?'+':'')+n2(top.d)+' 点"），'+(top.d>=0?'是本轮效率改善的主要来源':'是本轮效率拖累点')+'。</p>');
+    p.push('<p><b>投放人群</b>中 ROI 涨幅最显著的是「'+esc(top.label)+'」（'+pctFmt(top.d)+'），'+(top.d>=0?'是本轮效率改善的主要来源':'是本轮效率拖累点')+'。</p>');
   }
   // 跨品细分类目极值
   var xa=cmpGroup(rowsA,6,'lv2','跨品类目','跨类目拉新'), xb=cmpGroup(rowsB,6,'lv2','跨品类目','跨类目拉新');
@@ -4566,13 +4598,13 @@ function cmpNarrative(rowsA, rowsB, ma, mb, a, b){
   Object.keys(xm).forEach(function(k){
     var o=xm[k], aa=o.a, bb=o.b;
     var ar=aa&&aa.K?aa.G/aa.K:NaN, br=bb&&bb.K?bb.G/bb.K:NaN;
-    if(isFinite(ar)) xitems.push({label:k,ar:ar,br:br,d:(isFinite(br)?ar-br:NaN),g:aa.G});
+    var pc=pctChg(ar,br);
+    if(isFinite(ar)) xitems.push({label:k,ar:ar,br:br,d:pc});
   });
   if(xitems.length){
-    var best=xitems.slice().sort(function(x,y){return y.ar-x.ar;})[0];
     var mv=xitems.filter(function(d){return isFinite(d.d);}).sort(function(x,y){return Math.abs(y.d)-Math.abs(x.d);})[0];
-    var s='<p><b>跨品细分类目</b>：本期 '+xitems.length+' 个类目在投，ROI 最高的是「'+esc(best.label)+'」（'+n2(best.ar)+'，付款 '+wan(best.g)+' 万）';
-    if(mv) s+='；环比变动最大的是「'+esc(mv.label)+'」（'+roiF(mv.br)+' → '+roiF(mv.ar)+'）。';
+    var s='<p><b>跨品细分类目</b>：本期 '+xitems.length+' 个类目在投';
+    if(mv) s+='；ROI 涨幅变动最大的是「'+esc(mv.label)+'」（'+pctFmt(mv.d)+'）。';
     else s+='。';
     p.push(s+'</p>');
   }
@@ -4640,28 +4672,24 @@ function renderCmp(){
     });
     return;
   }
-  var dlt=function(x,y){ return (isFinite(x)&&isFinite(y))? x-y : NaN; };
-  var card=function(name,val,prev,cur,prevV,isRate,withDelta){
-    var em;
-    if(withDelta){
-      var dv = isRate? dlt(cur,prevV) : cur-prevV;
-      var cls = !isFinite(dv)? '' : (dv>0.0005?' g':(dv<-0.0005?' b':''));
-      var txt2 = !isFinite(dv)? '无环比' : (isRate? ((dv>0?'+':'')+dv.toFixed(2)+'pt') : ((dv>0?'+':'')+n2(dv)));
-      em='<em class="'+cls.trim()+'">B '+prev+'　环比 '+txt2+'</em>';
-    } else em='<em>B 组 '+prev+'</em>';
-    return '<div class="ac"><i>'+name+'</i><b>'+val+'</b>'+em+'</div>';
+  // 全部指标统一显示涨幅百分比 (A−B)/B，不显示绝对值
+  var card=function(name,aVal,bVal){
+    var p=pctChg(aVal,bVal);
+    var cls=!isFinite(p)? '' : (p>0.05?' g':(p<-0.05?' b':''));
+    return '<div class="ac"><i>'+name+'</i><b>'+pctFmt(p)+'</b>'+
+      '<em class="'+cls.trim()+'">相对 B 组涨幅'+(isFinite(p)?'':'（B 为 0）')+'</em></div>';
   };
   $('#cmpOverview').innerHTML='<div class="adj-head">'+
-    card('ROI（核心环比）', roiF(ma.roi), roiF(mb.roi), ma.roi, mb.roi, false, true)+
-    card('新客占比', pc(ma.newr), pc(mb.newr), ma.newr*100, mb.newr*100, true, true)+
-    card('付款转化率', pc(ma.pconv), pc(mb.pconv), ma.pconv*100, mb.pconv*100, true, true)+
-    card('送达成功', nf(a.S), nf(b.S), a.S, b.S, false, false)+
-    card('营销成本(万)', wan(a.K), wan(b.K), a.K, b.K, false, false)+
-    card('付款金额(万)', wan(a.G), wan(b.G), a.G, b.G, false, false)+
-    card('新客数', nf(a.N), nf(b.N), a.N, b.N, false, false)+
+    card('ROI 涨幅（核心）', ma.roi, mb.roi)+
+    card('新客占比涨幅', ma.newr, mb.newr)+
+    card('付款转化率涨幅', ma.pconv, mb.pconv)+
+    card('送达成功涨幅', a.S, b.S)+
+    card('营销成本涨幅', a.K, b.K)+
+    card('付款金额涨幅', a.G, b.G)+
+    card('新客数涨幅', a.N, b.N)+
     '</div>'+
-    '<div class="note" style="margin-top:8px">环比核心看 <b>ROI（A ROI − B ROI，点差）</b>与率指标；付款金额、送达、成本、新客数仅列 A/B 规模值，不做绝对值环比。A 组 '+rowsA.length+' 个投放单元、B 组 '+rowsB.length+' 个；'+
-    (ad!==bd? '<b>两组天数不同（'+ad+' vs '+bd+' 天），量级不可直接比，请重点看 ROI 与占比。</b>' : '两组天数相同。')+'</div>';
+    '<div class="note" style="margin-top:8px">全部指标统一显示 <b>涨幅百分比 (A−B)/B</b>，B=0 时无法计算；不显示绝对值与点差。A 组 '+rowsA.length+' 个投放单元、B 组 '+rowsB.length+' 个；'+
+    (ad!==bd? '<b>两组天数不同（'+ad+' vs '+bd+' 天），量级涨幅受天数影响，请重点看 ROI 涨幅与占比涨幅。</b>' : '两组天数相同。')+'</div>';
   $('#cmpAud').innerHTML=cmpDimPanel('cmpTblAud',rowsA,rowsB,4,'aud',null,null,'投放人群');
   $('#cmpComp').innerHTML=cmpDimPanel('cmpTblComp',rowsA,rowsB,6,'lv2','竞品品牌',null,'竞品品牌');
   $('#cmpXcat').innerHTML=
