@@ -31,7 +31,7 @@ button{font-family:inherit}
   height:66px; padding:0 20px; background:rgba(255,255,255,.94);
   backdrop-filter:saturate(180%) blur(10px); border-bottom:1px solid var(--line);
 }
-.brand{display:flex; align-items:center; gap:11px; min-width:0; flex:0 1 auto; overflow:hidden}
+.brand{display:flex; align-items:center; gap:11px; min-width:0; flex:1 1 auto; overflow:hidden}
 .brand>div{min-width:0; overflow:hidden}
 .logo{
   width:34px;height:34px;border-radius:10px;flex:0 0 auto;
@@ -39,10 +39,11 @@ button{font-family:inherit}
   display:flex;align-items:center;justify-content:center;font-size:16px;letter-spacing:.5px;
   box-shadow:0 4px 12px -4px rgba(27,86,214,.5);
 }
-.brand h1{font-size:15.5px;margin:0;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.brand{min-width:0;overflow:hidden}
+.brand h1{font-size:15.5px;margin:0;font-weight:700;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand h1 span{font-weight:500;color:var(--ink2)}
 .brand .sub{font-size:11.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mini{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;flex:0 1 auto;min-width:0;overflow:hidden}
+.mini{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;flex:0 0 auto;overflow:hidden}
 .mini .m{
   padding:4px 10px;border:1px solid var(--line);border-radius:9px;background:#fbfcfe;
   flex:0 0 auto;transition:background .25s,border-color .25s;
@@ -165,6 +166,31 @@ main{min-width:0; display:flex; flex-direction:column; gap:16px}
 .ph-kv span{color:var(--ink2)}
 .ph-kv b{font-weight:700;color:var(--ink)}
 .tag.g{background:#e6f5ec;color:#12855a}
+
+
+/* ---------- 周维度 ---------- */
+.wk-pick{border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:6px;font-size:11px;font-weight:700;
+  padding:2px 11px;cursor:pointer;transition:.14s}
+.wk-pick:hover{border-color:var(--brand);color:var(--brand)}
+.wk-pick.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.wk-short td{opacity:.62}
+.wk-badge{display:inline-block;font-size:9.5px;color:#8494ab;background:#f0f3f8;border-radius:4px;padding:0 5px;font-weight:500;vertical-align:1px}
+.ac em.g{color:var(--good)} .ac em.b{color:var(--bad)}
+.wk-sub{border-top:1px solid var(--line2);padding-top:12px;margin-top:12px}
+.wk-sub:first-child{border-top:0;padding-top:0;margin-top:0}
+.wk-sub-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.wk-sub-h b{font-size:13px;color:var(--ink)}
+.wk-dim-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+/* ---------- 周期环比（自定义） ---------- */
+.cmp-bar{display:flex;flex-direction:column;gap:8px}
+.cmp-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cmp-lbl{display:inline-block;min-width:82px;font-size:11.5px;font-weight:700;color:var(--ink2)}
+.cmp-row input[type=date]{border:1px solid var(--line);border-radius:7px;padding:4px 8px;font-size:11.5px;color:var(--ink);background:#fff;font-family:inherit}
+.cmp-row input[type=date]:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 2px rgba(27,86,214,.12)}
+.cmp-sep{font-size:11px;color:var(--ink3)}
+.cmp-days{display:inline-block;font-size:10.5px;color:var(--brand);background:var(--brand-l);border-radius:5px;padding:1px 7px;font-weight:600}
+.cmp-pre .note{margin-left:4px}
+.cmp-static{display:none;font-size:12px;font-weight:600;color:#264a82;background:#eef4ff;border:1px solid #cfe0fb;border-radius:7px;padding:6px 10px}
 
 /* ---------- 表 ---------- */
 .tw{overflow-x:auto;border:1px solid var(--line);border-radius:11px;background:#fff}
@@ -447,8 +473,7 @@ body.editing .edthint{display:block}
   <div class="mini" id="mini"></div>
   <div class="topacts">
     <button class="btn" id="edtBtn" title="开启后可直接改写下方文字分析">编辑文字分析</button>
-    <button class="btn ghost" id="csvBtn" title="导出当前筛选下的投放单元明细（Excel 可直接打开）">导出明细</button>
-    <button class="btn ghost" id="expBtn" title="导出一份带批注的单文件 HTML">导出分享版</button>
+    <button class="btn ghost" id="expBtn" title="导出只读静态快照：只含当前已渲染的图表、表格与文字批注，不含原始投放明细">导出静态快照</button>
   </div>
 </header>
 
@@ -490,7 +515,7 @@ body.editing .edthint{display:block}
   <!-- ============ 1 总览 ============ -->
   <section class="panel on" id="p-ov">
     <div class="sec-h"><span class="no">1</span><h2>数据总览</h2>
-      <span class="desc">全周期核心效率与规模</span>
+      <span class="desc">全周期核心效率与规模（含电子围栏）</span>
       <span class="right" id="ovScope"></span>
     </div>
     <div class="kpis" id="kpis"></div>
@@ -523,7 +548,7 @@ body.editing .edthint{display:block}
   <!-- ============ 2 月度分析 ============ -->
   <section class="panel" id="p-month">
     <div class="sec-h"><span class="no">2</span><h2>月度分析</h2>
-      <span class="desc">逐月拆解：量、效率、结构各自怎么变</span><span class="right" id="mScope"></span></div>
+      <span class="desc">逐月拆解：量、效率、结构各自怎么变（画像营销口径，不含电子围栏）</span><span class="right" id="mScope"></span></div>
 
     <div class="card">
       <div class="ctitle"><h3>月度指标与环比</h3><span class="hint">ROI 环比 = 本月 − 上月；新客/万送达 看拉新真实产出</span></div>
@@ -570,9 +595,90 @@ body.editing .edthint{display:block}
     </div>
   </section>
 
-  <!-- ============ 3 大促 vs 日销 ============ -->
+  <!-- ============ 3 周维度 ============ -->
+  <section class="panel" id="p-week">
+    <div class="sec-h"><span class="no">3</span><h2>周维度数据对比</h2>
+      <span class="desc">A/B 两组 ISO 周环比 · 整体 / 投放人群 / 竞品品牌 / 关键词 / 跨品类目 + 人群策略变化</span>
+      <span class="right" id="wkScope"></span></div>
+
+    <div class="card">
+      <div class="ctitle"><h3>选周（A 组 vs B 组）</h3>
+        <span class="hint">每周两枚按钮可各自多选成组；默认 A = 最近完整周、B = 上一完整周；灰底残周不足 5 天</span></div>
+      <div id="wkPick"></div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle"><h3>整体数据环比</h3><span class="hint">环比核心看 ROI（点差）与率指标，付款金额等只列 A/B 规模值</span></div>
+      <div id="wkOverview"></div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle"><h3>人群数据环比</h3><span class="hint">切换投放人群 / 人群分类，按 |ΔROI| 从高到低</span></div>
+      <div id="wkAud"></div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle"><h3>竞品品牌环比</h3><span class="hint">二级维度「竞品品牌」· A/B 周对比</span></div>
+      <div id="wkComp"></div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle"><h3>关键词环比</h3><span class="hint">二级维度「关键词」· A/B 周对比</span></div>
+      <div id="wkKw"></div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle"><h3>跨品类目环比</h3><span class="hint">二级维度「跨品类目」· A/B 周对比</span></div>
+      <div id="wkXcat"></div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle"><h3>周维度人群策略变化</h3><span class="hint">从投放人群的新增 / 停投 / 占比调量反推；无显著变化则不写</span></div>
+      <div id="wkStrategy" class="ana-b"></div>
+    </div>
+  </section>
+
+  <!-- ============ 3b 周期环比（自定义） ============ -->
+  <section class="panel" id="p-cmp">
+    <div class="sec-h"><span class="no">4</span><h2>周期环比（自定义）</h2>
+      <span class="desc">A/B 两组任意起止日期环比，可精确到日 · 投放数据汇总 / 投放人群 / 竞品品牌 / 跨品细拆人群及其细分类目</span>
+      <span class="right" id="cmpScope"></span></div>
+
+    <div class="card">
+      <div class="ctitle"><h3>自定义对比周期</h3>
+        <span class="hint">默认最近两个完整周（周环比）；改任意起止日即可做日/周/月/大促对比，A=本期、B=对比期</span></div>
+      <div id="cmpPick"></div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle"><h3>投放数据汇总</h3><span class="hint">环比核心看 ROI（点差）与率指标，付款金额等只列 A/B 规模值</span></div>
+      <div id="cmpOverview"></div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle"><h3>投放人群环比</h3><span class="hint">投放人群维度 · 按 |ΔROI| 从高到低</span></div>
+      <div id="cmpAud"></div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle"><h3>竞品品牌环比</h3><span class="hint">二级维度「竞品品牌」· A/B 周期对比</span></div>
+      <div id="cmpComp"></div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle"><h3>跨品细拆人群及其细分类目环比</h3><span class="hint">跨类目拉新：先看跨品人群整体，再拆到「跨品类目」30 个细分类目</span></div>
+      <div id="cmpXcat"></div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle"><h3>周期环比解读</h3><span class="hint">点出 ROI 变化主因与跨品细分类目极值</span></div>
+      <div id="cmpTxt" class="ana-b"></div>
+    </div>
+  </section>
+
+  <!-- ============ 4 大促 vs 日销 ============ -->
   <section class="panel" id="p-phase">
-    <div class="sec-h"><span class="no">3</span><h2>大促 vs 日销</h2>
+    <div class="sec-h"><span class="no">5</span><h2>大促 vs 日销</h2>
       <span class="desc">618 / 双 11 / 日销期的投入产出差异，以及阶段内的节点日</span><span class="right" id="phScope"></span></div>
     <div class="card">
       <div class="ctitle"><h3>三个阶段的基本盘</h3><span class="hint">日均口径，避免天数不同导致规模不可比</span></div>
@@ -600,9 +706,46 @@ body.editing .edthint{display:block}
     </div>
   </section>
 
-  <!-- ============ 4 方向 ============ -->
+  <!-- ============ 4 电子围栏 ============ -->
+  <section class="panel" id="p-eb">
+    <div class="sec-h"><span class="no">6</span><h2>电子围栏</h2>
+      <span class="desc">独立场景板块：按场景拆解转化效果与拉新效率，不与画像营销人群在同一口径下比较</span>
+      <span class="right" id="ebScope"></span></div>
+
+    <div class="card">
+      <div class="ctitle"><h3>电子围栏总览</h3>
+        <span class="hint">底表「画像营销」里 人群分类=电子围栏 的部分，已单独抽出</span></div>
+      <div class="adj-head" id="ebKpis"></div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle"><h3>场景效率地图</h3>
+        <span class="hint">横轴=新客成本（元/新客，对数）· 纵轴=ROI（对数）· 气泡=付款金额</span></div>
+      <div id="ebScatter"></div>
+      <div class="note" style="margin-top:2px">左上 = 新客成本低、ROI 高（最优）；右下 = 新客成本高、ROI 低（最差）。</div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle"><h3>场景明细：转化效果 × 拉新效率</h3>
+        <span class="hint">按付款金额降序，点表头可换排序</span></div>
+      <div id="ebTable"></div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle"><h3>场景 × 月度付款金额</h3><span class="hint">堆叠柱：当月各场景的付款金额</span></div>
+      <div id="ebMonth"></div>
+      <div class="legend" id="ebMonthLg"></div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle"><h3>场景解读</h3><span class="hint">随日期/营销方向筛选重写，可手动改写</span></div>
+      <div id="ebText"></div>
+    </div>
+  </section>
+
+  <!-- ============ 5 方向 ============ -->
   <section class="panel" id="p-dir">
-    <div class="sec-h"><span class="no">4</span><h2>营销方向</h2>
+    <div class="sec-h"><span class="no">7</span><h2>营销方向</h2>
       <span class="desc">拉新扩量 · 转化收割</span><span class="right" id="dirScope"></span></div>
     <div class="two" id="dirCards"></div>
     <div class="two">
@@ -619,8 +762,8 @@ body.editing .edthint{display:block}
 
   <!-- ============ 3 人群分类 ============ -->
   <section class="panel" id="p-cat">
-    <div class="sec-h"><span class="no">5</span><h2>人群分类表现</h2>
-      <span class="desc">9 类人群包的量与效率</span><span class="right" id="catScope">点表头可排序</span></div>
+    <div class="sec-h"><span class="no">8</span><h2>人群分类表现</h2>
+      <span class="desc">9 类人群包的量与效率（画像营销口径，不含电子围栏）</span><span class="right" id="catScope">点表头可排序</span></div>
     <div class="card">
       <div class="ctitle"><h3>量级与效率排行</h3>
         <div style="margin-left:auto" class="seg" id="catSeg">
@@ -641,7 +784,7 @@ body.editing .edthint{display:block}
 
   <!-- ============ 4 细分结构 ============ -->
   <section class="panel" id="p-seg">
-    <div class="sec-h"><span class="no">6</span><h2>细分结构</h2>
+    <div class="sec-h"><span class="no">9</span><h2>细分结构</h2>
       <span class="desc">竞品品牌 / 跨品类目 / 关键词 / 人群细分</span><span class="right" id="segScope"></span></div>
     <div class="card">
       <div class="ctitle"><h3>二级拆解</h3>
@@ -660,7 +803,7 @@ body.editing .edthint{display:block}
 
   <!-- ============ 5 主推品 ============ -->
   <section class="panel" id="p-sku">
-    <div class="sec-h"><span class="no">7</span><h2>主推品表现</h2>
+    <div class="sec-h"><span class="no">10</span><h2>主推品表现</h2>
       <span class="desc">按 SKU 规格拆分</span><span class="right" id="skuScope"></span></div>
     <div class="card">
       <div class="ctitle"><h3>规格结构 · 付款人数的新客/老客构成</h3><span class="hint">堆叠柱=付款人数，右侧数字为该规格 ROI；含「直播专项」「优惠券」等底表原值行</span></div>
@@ -672,7 +815,7 @@ body.editing .edthint{display:block}
 
   <!-- ============ 6 专项 ============ -->
   <section class="panel" id="p-sp">
-    <div class="sec-h"><span class="no">8</span><h2>专项试验</h2>
+    <div class="sec-h"><span class="no">11</span><h2>专项试验</h2>
       <span class="desc">直播双段位 · PLUS A/B · 站外跨平台</span><span class="right" id="spScope"></span></div>
     <div class="three" id="spCards"></div>
     <div class="card"><div class="ctitle"><h3>专项明细</h3><span class="hint">不受「文案类别」筛选影响</span></div><div id="spTable"></div></div>
@@ -680,7 +823,7 @@ body.editing .edthint{display:block}
 
   <!-- ============ 7 文案效果 ============ -->
   <section class="panel" id="p-cp">
-    <div class="sec-h"><span class="no">9</span><h2>文案效果</h2>
+    <div class="sec-h"><span class="no">12</span><h2>文案效果</h2>
       <span class="desc">30 类文案的转化差异</span><span class="right" id="cpScope"></span></div>
     <div class="card">
       <div class="ctitle"><h3>文案效率地图</h3>
@@ -707,7 +850,7 @@ body.editing .edthint{display:block}
 
   <!-- ============ 8 文案示例 ============ -->
   <section class="panel" id="p-ex">
-    <div class="sec-h"><span class="no">10</span><h2>文案示例库</h2>
+    <div class="sec-h"><span class="no">13</span><h2>文案示例库</h2>
       <span class="desc">底表逐类实际投放文案 · 点卡片只看该类</span><span class="right" id="exScope"></span></div>
     <div class="card">
       <div class="ctitle"><h3>30 类实际文案与当期表现</h3>
@@ -721,7 +864,7 @@ body.editing .edthint{display:block}
 
   <!-- ============ 9 文字分析 ============ -->
   <section class="panel" id="p-an">
-    <div class="sec-h"><span class="no">11</span><h2>文字分析</h2>
+    <div class="sec-h"><span class="no">14</span><h2>文字分析</h2>
       <span class="desc">随筛选自动重写，可手动改写并保存</span><span class="right" id="anScope"></span></div>
     <div class="card">
       <div class="edthint" id="edHint">编辑模式已开启：直接点击文字改写，改动自动保存在本机浏览器。每段右上角「重写」可按当前筛选重新生成，「恢复自动」可放弃手改。</div>
@@ -751,6 +894,10 @@ var $ = function(s){return document.querySelector(s);};
 var RAW = JSON.parse(document.getElementById('DATA').textContent);
 var MD = RAW.meta, DT = RAW.dict, R = RAW.rows, EX = RAW.examples;
 var NROW = R.length;
+var EB_IN_OV = false;
+/* 电子围栏：从底表「画像营销」里按 人群分类=电子围栏 抽出，单独成板块（不与画像人群同台比较） */
+var EBD = RAW.ebDict || {date:[],scene:[],crowd:[],brand:[],kw:[],task:[],dir:[]};
+var EBR = RAW.ebRows || [], NEB = EBR.length;
 
 var I = {D:0,SKU:1,DIR:2,CAT:3,AUD:4,LV2T:5,LV2:6,CP:7,PLUS:8,
          T:9,S:10,V:11,C:12,O:13,P:14,G:15,K:16,N:17};
@@ -799,6 +946,57 @@ function agg(list){
   }
   return a;
 }
+/* ---------- 电子围栏聚合（行结构：[date,scene,crowd,brand,kw,task,dir, T,S,V,C,O,P,G,K,N]） ---------- */
+function ebRange(f,t){
+  var out=[];
+  for(var i=0;i<NEB;i++){
+    var ds=EBD.date[EBR[i][0]];
+    if(ds<f || ds>t) continue;
+    // 营销方向筛选对电子围栏同样生效（电子围栏有拉新/转化方向）
+    if(IDX.dir){
+      var di=DT.dir.indexOf(EBD.dir[EBR[i][6]]);
+      if(di>=0 && !IDX.dir.has(di)) continue;
+    }
+    out.push(i);
+  }
+  return out;
+}
+function ebFiltered(){ return ebRange(ST.from,ST.to); }
+/* 总览合并口径：只有当没有「人群分类/投放人群/规格/文案类别」筛选时才并入电子围栏，
+   因为电子围栏没有这几列，套这些筛选时它不命中 */
+function ebInOverview(){ return !(IDX.cat || IDX.aud || IDX.sku || IDX.cp); }
+function copyAgg(a){ return {T:a.T,S:a.S,V:a.V,C:a.C,O:a.O,P:a.P,G:a.G,K:a.K,N:a.N,n:a.n}; }
+function ebAgg(list){
+  var a={T:0,S:0,V:0,C:0,O:0,P:0,G:0,K:0,N:0,n:0};
+  for(var j=0;j<list.length;j++){
+    var r=EBR[list[j]];
+    a.T+=r[7]; a.S+=r[8]; a.V+=r[9]; a.C+=r[10]; a.O+=r[11];
+    a.P+=r[12]; a.G+=r[13]; a.K+=r[14]; a.N+=r[15]; a.n++;
+  }
+  return a;
+}
+function ebGroup(list, keyIdx, dictName){
+  var m=new Map();
+  for(var j=0;j<list.length;j++){
+    var i=list[j], k=EBR[i][keyIdx], arr=m.get(k);
+    if(!arr){arr=[];m.set(k,arr);} arr.push(i);
+  }
+  var out=[];
+  m.forEach(function(arr,k){
+    var a=ebAgg(arr); a.k=k; a.label=dictName? EBD[dictName][k] : String(k);
+    var mt=metrics(a);
+    a.reach=mt.reach;a.enter=mt.enter;a.cart=mt.cart;a.oconv=mt.oconv;a.pconv=mt.pconv;a.newr=mt.newr;a.roi=mt.roi;
+    a.cpa = a.N? a.K/a.N : NaN;          // 新客成本（元/新客）
+    out.push(a);
+  });
+  return out;
+}
+function addAgg(a,b){
+  if(!b) return a;
+  ['T','S','V','C','O','P','G','K','N','n'].forEach(function(k){ a[k]=(a[k]||0)+(b[k]||0); });
+  return a;
+}
+
 function groupOf(list, key){
   var m=new Map();
   for(var j=0;j<list.length;j++){
@@ -1052,7 +1250,7 @@ function bubble(items, opt){
     s+='<circle cx="'+px(d.x).toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+r.toFixed(1)+
        '" fill="'+(clipped?'#ffffff':d.color)+'" fill-opacity="'+(clipped?0.9:0.4)+'" stroke="'+d.color+
        '" stroke-width="'+(clipped?1.6:1.4)+'"'+(clipped?' stroke-dasharray="3 2"':'')+
-       tip('<b>'+esc(d.label)+'</b><br>'+(opt.xName||'X')+' '+nf(d.x)+'<br>'+(opt.yName||'Y')+' '+roiF(d.y)+
+       tip('<b>'+esc(d.label)+'</b><br>'+(opt.xName||'X')+' '+(opt.xFmt?opt.xFmt(d.x):nf(d.x))+'<br>'+(opt.yName||'Y')+' '+roiF(d.y)+
          (base&&base>0? '　（较基准 '+(d.y>=base?'+':'')+((d.y/base-1)*100).toFixed(1)+'%）':'')+
          (clipped?'（超出轴上限，已贴顶显示）':'')+(d.tip?'<br>'+d.tip:''))+'/>';
     if(clipped) s+=txt(px(d.x), cy-2, '↑', {anchor:'middle', size:9, fill:d.color});
@@ -1221,16 +1419,21 @@ function aggRange(f,t){
     if(IDX.cp  && !IDX.cp.has(r[7]))  continue;
     out.push(i);
   }
-  return agg(out);
+  var res=agg(out);
+  if(ebInOverview()) addAgg(res, ebAgg(ebRange(f,t)));
+  return res;
 }
 
 function renderHeader(){
-  $('#subline').innerHTML = '数据源：'+esc(MD.source)+'　·　'+MD.first+' ~ '+MD.last+'　·　'+nf(MD.units)+' 个投放单元 / '+nf(MD.srcRows)+' 行任务明细　·　版本 '+MD.fingerprint;
+  $('#subline').innerHTML = MD.first+' ~ '+MD.last+'　·　'+nf(MD.units)+' 单元 / '+nf(MD.srcRows)+' 行　·　含电子围栏 '+nf(MD.ebUnits||0)+' 条　·　底表 5月-12.8日　·　'+MD.fingerprint;
+  $('#subline').title='数据源：'+MD.source;
   $('#footer').innerHTML =
-    '<b>数据边界</b>：本看板由底表「总计-任务报告」'+nf(MD.srcRows)+' 行任务明细聚合为 '+nf(MD.units)+
+    '<b>数据边界</b>：本看板由底表「画像营销」'+nf(MD.srcRows)+' 行任务明细聚合为 '+nf(MD.units)+
     ' 个「日期×规格×方向×人群分类×投放人群×二级维度×文案类别」投放单元，所有数字均在浏览器内实时聚合，未做人工调整。<br>'+
-    '与《'+esc(MD.reviewSource)+'》按 2026-10-08 ~ 11-14 口径逐项核对：拉新 ¥'+wan(34256912.38)+' 万元 / 成本 ¥'+wan(4221805.78)+' 万元 / 新客 19,000，转化 ¥'+wan(20582285.77)+' 万元 / 成本 ¥'+wan(430760.79)+' 万元 / 新客 3,108，与复盘表一致；复盘表中的「电子围栏」场景为独立上报口径，底表未纳入，故本看板不含该场景。<br>'+
-    '底表已更新至 2026-11-30（较上版新增 11.15–11.30 共 16 天），上述 10.8–11.14 区间的数字与复盘表仍逐项一致，历史数据未被修订。<br>'+
+    '电子围栏：底表「画像营销」里 人群分类=电子围栏 的 '+nf(MD.ebRows)+' 行已单独抽出成板块，不与画像营销人群在同一口径下比较；'+nf(MD.ebUnits)+' 条围栏单元，'+esc(MD.ebFirst)+' ~ '+esc(MD.ebLast)+
+    '，付款金额 '+wan(MD.ebTotal.G)+' 万元、成本 '+wan(MD.ebTotal.K)+' 万元。总览口径 = 画像营销 + 电子围栏（'+esc(MD.first)+' ~ '+esc(MD.last)+' 合计付款金额 '+wan(MD.combinedTotal.G)+' 万元）；其余板块只用画像营销（'+wan(MD.total.G)+' 万元）。<br>'+
+    '底表已更新至 2026-12-08（较上版新增 12.01–12.08 共 8 天）。<br>'+
+    '与《'+esc(MD.reviewSource)+'》按 2026-10-08 ~ 11-14 口径核对：成本完全一致（拉新 422.18 万 / 转化 43.08 万）；画像营销口径下付款金额与新客因后续归因回传略有上修（拉新 3,494.14 万 / 19,692 人，较复盘表 +68.45 万 / +692 人；转化 2,105.94 万 / 3,108 人，GMV +47.71 万）。复盘表中「电子围栏」按独立口径上报，现已单独成板块。<br>'+
     '生成时间 '+esc(MD.generated)+'　·　分析文字为本机可编辑内容，默认随筛选自动重写。';
 }
 
@@ -1283,7 +1486,8 @@ function renderKPIs(a, prev){
   $('#strip').innerHTML = strip.map(function(s){
     return '<div class="s"><i>'+s[0]+'</i><b>'+s[1]+'</b></div>';
   }).join('');
-  $('#ovScope').innerHTML = '<span class="tag n">'+(activeGroups()?'筛选口径 · '+activeGroups()+' 组条件':'全量口径')+'</span>　'+nf(a.n)+' 个投放单元';
+  $('#ovScope').innerHTML = '<span class="tag n">'+(activeGroups()?'筛选口径 · '+activeGroups()+' 组条件':'全量口径')+'</span>　'+nf(a.n)+' 个投放单元'+
+    (EB_IN_OV? '　<span class="tag n">含电子围栏</span>' : '');
 }
 
 /* ---------- 趋势 ---------- */
@@ -1311,12 +1515,19 @@ function bucketKey(ds, g){
   var m=new Date(d.getTime()-wd*86400000);
   return m.toISOString().slice(0,10);
 }
-function renderTrend(list, baseRoi){
+function renderTrend(list, baseRoi, ebList){
   var g=GRAIN, map=new Map();
   for(var j=0;j<list.length;j++){
     var r=R[list[j]], k=bucketKey(DT.date[r[0]],g);
     var o=map.get(k); if(!o){o={G:0,K:0,S:0,P:0,N:0,T:0};map.set(k,o);}
     o.G+=r[15]; o.K+=r[16]; o.S+=r[10]; o.P+=r[14]; o.N+=r[17]; o.T+=r[9];
+  }
+  if(ebList&&ebList.length){
+    for(var j2=0;j2<ebList.length;j2++){
+      var er=EBR[ebList[j2]], k2=bucketKey(EBD.date[er[0]],g);
+      var o2=map.get(k2); if(!o2){o2={G:0,K:0,S:0,P:0,N:0,T:0};map.set(k2,o2);}
+      o2.G+=er[13]; o2.K+=er[14]; o2.S+=er[8]; o2.P+=er[12]; o2.N+=er[15]; o2.T+=er[7];
+    }
   }
   var keys=Array.from(map.keys()).sort();
   var data=keys.map(function(k){var o=map.get(k);return {k:k,G:o.G,K:o.K,S:o.S,P:o.P,N:o.N,roi:o.K?o.G/o.K:0};});
@@ -1597,9 +1808,8 @@ var SEG_TAB='竞品品牌';
 
 /* 环形：付款金额结构 */
 var CAT_ROWS=[], PAL=['#1b56d6','#0e8a9c','#4c82ea','#59b3c2','#8fb0ea','#b9cfe8'];
-function renderDonut(aRows){
+function renderDonut(aRows, ebA){
   var rows=groupRows(aRows, I.CAT, 'cat').filter(function(d){return d.G>0;}).sort(function(a,b){return b.G-a.G;});
-  if(!rows.length){ $('#donut').innerHTML='<div class="empty">当前筛选下无数据</div>'; return; }
   var top=rows.slice(0,6), rest=rows.slice(6);
   var items=top.map(function(d,i){
     return {label:d.label, val:d.G, color:PAL[i], sub:'ROI '+roiF(d.roi)};
@@ -1607,6 +1817,10 @@ function renderDonut(aRows){
   if(rest.length){
     items.push({label:'其他 '+rest.length+' 类', val:rest.reduce(function(t,d){return t+d.G;},0), color:'#c8d4e6', sub:'合计'});
   }
+  if(ebA && ebA.G>0){
+    items.push({label:'电子围栏', val:ebA.G, color:'#7c5cbf', sub:'ROI '+roiF(ebA.K? ebA.G/ebA.K:NaN)+' · 单独成板块'});
+  }
+  if(!items.length){ $('#donut').innerHTML='<div class="empty">当前筛选下无数据</div>'; return; }
   $('#donut').innerHTML=donut(items);
 }
 
@@ -1988,7 +2202,7 @@ try{
 function noteSave(){
   NOTES.savedAt=Date.now();
   try{ localStorage.setItem(ANA_KEY, JSON.stringify(NOTES)); }
-  catch(e){ toast('本地保存被浏览器拦截，可用「导出分享版」保留改动'); }
+  catch(e){ toast('本地保存被浏览器拦截，可用「导出静态快照」保留改动'); }
 }
 function edited(id){ return !!(NOTES.blocks && NOTES.blocks[id] && NOTES.blocks[id].edited); }
 function getNote(id){ return NOTES.blocks && NOTES.blocks[id] ? NOTES.blocks[id] : null; }
@@ -2270,7 +2484,7 @@ function buildMonthly(idx){
   });
   var out=Array.from(map.values()).sort(function(a,b){ return a.m<b.m? -1:1; });
   out.forEach(function(o,i){
-    o.label=monthLabel(o.m); o.days=o.days.size;
+    o.label=monthLabel(o.m)+((i===out.length-1 && o.days.size<20)? '（不完整）':''); o.days=o.days.size;
     o.roi=o.K? o.G/o.K:0;
     o.pconv=o.S? o.P/o.S:0;
     o.newr=o.P? o.N/o.P:0;
@@ -2484,7 +2698,8 @@ function renderMonthly(aRows){
   $('#mDecomp').innerHTML=decompChart(rows);
   $('#mNew').innerHTML=newLines(rows);
   renderMonthlyText();
-  $('#mScope').innerHTML='<span class="tag n">'+rows.length+' 个月</span>　'+nf(aRows.length)+' 个投放单元';
+  $('#mScope').innerHTML='<span class="tag n">'+rows.length+' 个月</span>　'+nf(aRows.length)+' 个投放单元'+
+    ((rows.length>1 && rows[rows.length-1].days<20)? '　<span class="tag n">末月仅 '+rows[rows.length-1].days+' 天，量级环比慎读</span>':'');
 }
 
 /* ---------- 逐月解读（可编辑） ---------- */
@@ -2507,7 +2722,8 @@ function buildMonthlyText(){
       if(Math.abs(m.sGrowth||0)<=0.03) verdict = ((m.dRoi||0)>0.05? '量持平、效率上升':((m.dRoi||0)<-0.05?'量持平、效率下滑':'量效双平'));
       p.push('<b>'+m.label+'</b>：送达 '+nf(m.S)+'（'+(m.sGrowth>0?'+':'')+(m.sGrowth*100).toFixed(1)+'%），成本 '+wan(m.K)+
         ' 万元（'+(m.kGrowth>0?'+':'')+(m.kGrowth*100).toFixed(1)+'%），付款金额 '+wan(m.G)+' 万元，ROI <b>'+roiF(m.roi)+'</b>（'+
-        (m.dRoi>0?'+':'')+n2(m.dRoi)+'）。<b>属于「'+verdict+'」</b>。');
+        (m.dRoi>0?'+':'')+n2(m.dRoi)+'）。<b>属于「'+verdict+'」</b>。'+
+        ((i===rows.length-1 && m.days<20)? '<span style="color:#8494ab">（'+monthLabel(m.m)+'当前仅 '+m.days+' 个投放日，量级环比受天数影响，效率类指标不受影响。）</span>':''));
       var sameSign = (d.g>=0) === (d.k>=0);
       var driver = Math.abs(d.g)>=Math.abs(d.k) ? '产出端（付款金额）' : '成本端（营销成本）';
       var splitTxt;
@@ -3245,6 +3461,498 @@ function renderPhaseText(){
 }
 
 /* =========================================================
+   电子围栏（独立板块）：按场景拆 转化效果 × 拉新效率
+   ========================================================= */
+var EB_PAL=['#1b56d6','#0e8a9c','#c47a08','#12855a','#4c82ea','#59b3c2','#9b59b6','#c8362f'];
+
+function ebScenes(list){
+  var rows=ebGroup(list,1,'scene');
+  rows.sort(function(a,b){ return b.G-a.G; });
+  return rows;
+}
+
+function ebMonthChart(list, scenes){
+  var mm=new Map(), ms=new Set();
+  for(var j=0;j<list.length;j++){
+    var r=EBR[list[j]], mo=monthKey(EBD.date[r[0]]);
+    ms.add(mo);
+    var o=mm.get(mo); if(!o){ o=new Map(); mm.set(mo,o); }
+    o.set(r[1],(o.get(r[1])||0)+r[13]);
+  }
+  var months=Array.from(ms).sort();
+  if(!months.length) return '<div class="empty">当前筛选下无数据</div>';
+  var W=1040,H=300,L=58,R=18,T=18,B=42;
+  var bw=W-L-R, bh=H-T-B;
+  var tot=months.map(function(m){
+    var s=0; scenes.forEach(function(sc){ s+=mm.get(m).get(sc.k)||0; });
+    return s;
+  });
+  var max=Math.max.apply(null,tot.concat([1]));
+  var step=bw/months.length, barW=Math.min(64, step*0.5);
+  var s='';
+  for(var i=0;i<=4;i++){
+    var y=T+bh*i/4;
+    s+=gridLine(L,y,W-R);
+    s+=txt(L-8,y+3.5,wan(max*(1-i/4)),{anchor:'end',size:9.5});
+  }
+  months.forEach(function(m,mi){
+    var x=L+step*(mi+0.5)-barW/2;
+    var acc=0;
+    scenes.forEach(function(sc,si){
+      var v=mm.get(m).get(sc.k)||0; if(v<=0) return;
+      var h=bh*v/max;
+      s+='<rect x="'+x.toFixed(1)+'" y="'+(T+bh-acc-h).toFixed(1)+'" width="'+barW.toFixed(1)+'" height="'+Math.max(1,h).toFixed(1)+
+         '" fill="'+EB_PAL[si%EB_PAL.length]+'"'+
+         tip('<b>'+esc(sc.label)+'</b><br>'+monthLabel(m)+' 付款金额 '+wan(v)+' 万元<br>占当月 '+pctOf(v,tot[mi]))+'/>';
+      acc+=h;
+    });
+    s+=txt(L+step*(mi+0.5), T+bh+17, monthLabel(m), {anchor:'middle', size:10.5, fill:'#4b5b70'});
+    s+=txt(L+step*(mi+0.5), T+bh+31, wan(tot[mi]), {anchor:'middle', size:9, fill:'#8494ab'});
+  });
+  return svgWrap(W,H,s);
+}
+
+function renderEB(){
+  var list=ebFiltered(), a=ebAgg(list), m=metrics(a);
+  if(!list.length){
+    ['ebKpis','ebScatter','ebTable','ebMonth','ebMonthLg','ebText'].forEach(function(id){
+      var el=$('#'+id); if(el) el.innerHTML='<div class="empty">当前筛选下无电子围栏数据</div>';
+    });
+    $('#ebScope').innerHTML='';
+    return;
+  }
+  var scenes=ebScenes(list);
+
+  /* KPI */
+  var cards=[
+    ['发送成功', nf(a.S)+' 人'],
+    ['营销成本', wan(a.K)+' 万元'],
+    ['付款金额', wan(a.G)+' 万元'],
+    ['ROI', roiF(m.roi)],
+    ['付款人数', nf(a.P)+' 人'],
+    ['付款转化率', pc(m.pconv)],
+    ['新客数', nf(a.N)+' 人'],
+    ['新客占比', pc(m.newr)],
+    ['新客成本', isFinite(a.K/a.N)? n1(a.K/a.N)+' 元' : '—']
+  ];
+  $('#ebKpis').innerHTML=cards.map(function(c){
+    return '<div class="ac"><i>'+c[0]+'</i><b>'+c[1]+'</b></div>';
+  }).join('');
+  $('#ebScope').innerHTML='<span class="tag n">'+scenes.length+' 个场景</span>　'+nf(list.length)+' 条围栏单元';
+
+  /* 场景效率散点：x=新客成本(元/人), y=ROI, r=GMV */
+  var pts=scenes.filter(function(s){ return s.N>0 && s.K>0; }).map(function(s){
+    var i=scenes.indexOf(s);
+    return {x:s.K/s.N, y:s.roi, r:s.G, label:s.label, color:EB_PAL[i%EB_PAL.length],
+      tip:'成本 '+wan(s.K)+' 万元 · 付款转化 '+pc(s.pconv)+' · 新客 '+nf(s.N)+' 人 · 付款金额 '+wan(s.G)+' 万元'};
+  });
+  var top3=scenes.slice(0,3).map(function(s){ return {x:s.K/s.N,y:s.roi,r:s.G,label:s.label}; });
+  $('#ebScatter').innerHTML = '';
+
+  var chart = bubble(pts, {w:1040,h:360,logx:true,logy:true,
+    xName:'新客成本（元/新客）', yName:'ROI', baseRoi:m.roi, labelTop:top3});
+  $('#ebScatter').innerHTML = chart;
+
+  /* 场景明细表 */
+  var tot=a; tot.label='合计'; tot.cpa=a.N? a.K/a.N : NaN;
+  var cols=[
+    {k:'label', t:'场景', align:'l', w:140},
+    {k:'S', t:'发送成功', f:function(v){return nf(v);}},
+    {k:'K', t:'营销成本(万)', f:function(v){return wan(v);}},
+    {k:'G', t:'付款金额(万)', f:function(v){return wan(v);}},
+    {k:'roi', t:'ROI', strong:true},
+    {k:'pconv', t:'付款转化率'},
+    {k:'P', t:'付款人数', f:function(v){return nf(v);}},
+    {k:'N', t:'新客数', f:function(v){return nf(v);}},
+    {k:'newr', t:'新客占比'},
+    {k:'cpa', t:'新客成本(元)', f:function(v){return isFinite(v)? n1(v) : '—';}}
+  ];
+  $('#ebTable').innerHTML = tableHTML('eb', cols, scenes, {total:tot, totalLabel:'合计', sortKey:'G'});
+
+  /* 月度堆叠柱 */
+  $('#ebMonth').innerHTML = ebMonthChart(list, scenes);
+  $('#ebMonthLg').innerHTML = scenes.map(function(sc,i){
+    return '<span><i style="background:'+EB_PAL[i%EB_PAL.length]+'"></i>'+esc(sc.label)+'</span>';
+  }).join('');
+
+  renderEBText();
+}
+
+function buildEBText(){
+  var list=ebFiltered(), a=ebAgg(list), m=metrics(a);
+  if(!list.length) return [{id:'eb-empty', title:'场景解读', html:'<p>当前筛选下无电子围栏数据。</p>'}];
+  var scenes=ebScenes(list), out=[];
+
+  var byRoi=scenes.slice().sort(function(x,y){ return y.roi-x.roi; });
+  var byCpa=scenes.filter(function(s){return s.N>0;}).sort(function(x,y){ return x.cpa-y.cpa; });
+  var byN=scenes.slice().sort(function(x,y){ return y.N-x.N; });
+  var first=EBD.date[EBR[list[0]][0]], last=EBD.date[EBR[list[list.length-1]][0]];
+
+  /* 段1：总览 */
+  var s1='<p><b>电子围栏</b>是底表里单独标注的一类场景（人群分类=电子围栏），和画像营销的人群不是同一套投放机制，所以这里不跟画像人群比，只看它自己在 '+esc(first)+' ~ '+esc(last)+
+    ' 的表现：发送成功 <b>'+nf(a.S)+'</b> 人、营销成本 <b>'+wan(a.K)+' 万</b>、付款金额 <b>'+wan(a.G)+' 万</b>、ROI <b>'+roiF(m.roi)+
+    '</b>；付款 '+nf(a.P)+' 人，其中新客 '+nf(a.N)+' 人（新客占比 '+pc1(m.newr)+'），新客成本 <b>'+(a.N? n1(a.K/a.N):'—')+' 元/人</b>。</p>';
+  /* 方向拆 */
+  var dg=ebGroup(list,6,'dir').sort(function(x,y){ return y.G-x.G; });
+  s1+='<p>按营销方向拆：'+dg.map(function(d){
+    return esc(d.label)+'场景 '+wan(d.G)+' 万（ROI '+roiF(d.roi)+'，新客 '+nf(d.N)+' 人，占成本 '+pctOf(d.K,a.K)+'）';
+  }).join('；')+'。</p>';
+  out.push({id:'eb-sum', title:'电子围栏整体', html:s1});
+
+  /* 段2：转化效果 × 拉新效率 */
+  var eff=byRoi.slice(0,2), weak=byRoi.slice(-2);
+  var s2='<p><b>转化效果</b>（ROI）：最高的是「'+esc(eff[0].label)+'」'+roiF(eff[0].roi)+(eff[1]?'、「'+esc(eff[1].label)+'」'+roiF(eff[1].roi):'')+
+    '，最低的是「'+esc(weak[0].label)+'」'+roiF(weak[0].roi)+(weak[1]?'、「'+esc(weak[1].label)+'」'+roiF(weak[1].roi):'')+'。</p>';
+  s2+='<p><b>拉新效率</b>（新客成本，越低越好）：'+byCpa.slice(0,4).map(function(s){
+      return '「'+esc(s.label)+'」'+n1(s.cpa)+' 元';
+    }).join('、')+'；最贵的是'+byCpa.slice(-2).reverse().map(function(s){
+      return '「'+esc(s.label)+'」'+n1(s.cpa)+' 元';
+    }).join('、')+'。</p>';
+  var top2N=byN.slice(0,2), n2=top2N.reduce(function(t,s){return t+s.N;},0);
+  s2+='<p><b>新客从哪来</b>：新客量前两名'+top2N.map(function(s){return '「'+esc(s.label)+'」'+nf(s.N)+' 人';}).join('、')+
+    '，合计 '+nf(n2)+' 人，占电子围栏全部新客的 '+pctOf(n2,a.N)+'。</p>';
+  out.push({id:'eb-scene', title:'转化效果 × 拉新效率', html:s2});
+
+  /* 段3：判断 */
+  var s3='';
+  var best=byCpa[0], worst=byCpa[byCpa.length-1];
+  if(best && worst && best!==worst){
+    s3+='<p>最值得放大的场景是「<b>'+esc(best.label)+'</b>」：新客成本只有 '+n1(best.cpa)+' 元，ROI '+roiF(best.roi)+'，新客 '+nf(best.N)+' 人。'+
+      '最该收缩的是「<b>'+esc(worst.label)+'</b>」：新客成本 '+n1(worst.cpa)+' 元（是前者的 '+n1(worst.cpa/best.cpa)+' 倍）、ROI 仅 '+roiF(worst.roi)+
+      '，花了 '+wan(worst.K)+' 万只换回 '+nf(worst.N)+' 个新客。</p>';
+  }
+  var la=scenes.filter(function(s){ return s.label.indexOf('拉新')>=0; });
+  var zh=scenes.filter(function(s){ return s.label.indexOf('拉新')<0; });
+  if(la.length && zh.length){
+    var laK=la.reduce(function(t,s){return t+s.K;},0), laG=la.reduce(function(t,s){return t+s.G;},0),
+        laN=la.reduce(function(t,s){return t+s.N;},0), zhK=zh.reduce(function(t,s){return t+s.K;},0),
+        zhG=zh.reduce(function(t,s){return t+s.G;},0), zhN=zh.reduce(function(t,s){return t+s.N;},0);
+    s3+='<p>把场景归成两类：<b>拉新类</b>（公域搜索 / 公域浏览拉新 / 公域加购拉新）花 '+wan(laK)+' 万、产出 '+wan(laG)+
+      ' 万、ROI '+roiF(laK?laG/laK:0)+'、新客成本 '+(laN?n1(laK/laN):'—')+' 元；<b>召回转化类</b>（浏览多次未下单 / 加购未下单 / 催付 / 挽回）花 '+
+      wan(zhK)+' 万、产出 '+wan(zhG)+' 万、ROI '+roiF(zhK?zhG/zhK:0)+'、新客成本 '+(zhN?n1(zhK/zhN):'—')+
+      ' 元。后者用 '+(zhK?pctOf(zhK,laK+zhK):'—')+' 的成本拿走了 '+(zhG?pctOf(zhG,laG+zhG):'—')+' 的 GMV。</p>';
+  }
+  out.push({id:'eb-act', title:'判断', html:s3});
+  return out;
+}
+
+function renderEBText(){
+  var blocks=buildEBText(), html='';
+  blocks.forEach(function(b){
+    var nt=getNote(b.id), useEd=nt&&nt.edited;
+    html+='<div class="ana-block"><div class="ana-h"><b>'+b.title+'</b>'+
+      '<span class="st '+(useEd?'ed':'')+'">'+(useEd?'已手动编辑':'自动生成')+'</span>'+
+      '<div class="acts"><button data-act="regen" data-id="'+b.id+'">重写</button>'+
+      (useEd?'<button data-act="auto" data-id="'+b.id+'">恢复自动</button>':'')+'</div></div>'+
+      '<div class="ana-b" data-eid="'+b.id+'" '+(document.body.classList.contains('editing')?'contenteditable="true"':'')+'>'+
+      (useEd? nt.html : b.html)+'</div></div>';
+  });
+  $('#ebText').innerHTML=html;
+}
+
+/* =========================================================
+   周维度数据对比（A 组周 vs B 组周，可自定义选周）
+   ISO 周从日期派生；整体 / 投放人群 / 竞品品牌 / 关键词 / 跨品类目 + 人群策略变化
+   ========================================================= */
+function isoWeek(ds){
+  // ISO 8601：第 1 周 = 含当年第一个周四的那周；以周四为基准周年
+  var d=new Date(ds+'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));   // 移到本周周四
+  var y=d.getUTCFullYear();
+  var t1=new Date(Date.UTC(y,0,4));
+  t1.setUTCDate(t1.getUTCDate()+4-(t1.getUTCDay()||7)); // 当年第一个周四
+  var w=1+Math.round((d-t1)/(7*86400000));
+  return {k:y+'-W'+(w<10?'0':'')+w, y:y, w:w};
+}
+var WK_LIST=[], DATE2WK={};
+(function buildWeeks(){
+  var map={};
+  for(var i=0;i<DT.date.length;i++){
+    var ds=DT.date[i], ik=isoWeek(ds), k=ik.k;
+    DATE2WK[ds]=k;
+    if(!map[k]) map[k]={k:k, from:ds, to:ds, days:0, label:ik.w+'周'};
+    map[k].to=ds; map[k].days++;
+  }
+  WK_LIST=Object.keys(map).sort().map(function(k){return map[k];});
+})();
+function wkFullWeeks(){ return WK_LIST.filter(function(w){ return w.days>=5; }); }
+/* 默认：最近两个完整周（A=最新，B=上一周） */
+var WK_A=[], WK_B=[], WK_DIM='aud';
+(function wkInit(){
+  var f=wkFullWeeks();
+  if(f.length>=2){ WK_A=[f[f.length-1].k]; WK_B=[f[f.length-2].k]; }
+  else if(f.length===1){ WK_A=[f[0].k]; WK_B=[]; }
+  else { WK_A=WK_LIST.length? [WK_LIST[WK_LIST.length-1].k]:[]; WK_B=[]; }
+})();
+
+function wkRangeTxt(sel){
+  if(!sel.length) return '未选周';
+  var list=WK_LIST.filter(function(w){return sel.indexOf(w.k)>=0;});
+  if(!list.length) return '未选周';
+  return list[0].from.slice(5)+'~'+list[list.length-1].to.slice(5)+'（'+sel.length+' 周）';
+}
+/* 取选中周集合内的行（沿用当前全局筛选，仅替换日期维度） */
+function wkRows(sel){
+  if(!sel.length) return [];
+  var set=new Set(sel), out=[], base=filtered('date');
+  for(var j=0;j<base.length;j++){
+    var i=base[j];
+    if(set.has(DATE2WK[DT.date[R[i][0]]])) out.push(i);
+  }
+  return out;
+}
+/* 按维度分组（lv2t 非空时只取该二级维度类型的行） */
+function wkGroup(rows, keyIdx, dictName, lv2t){
+  var ti = lv2t!=null ? DT.lv2t.indexOf(lv2t) : -1;
+  var m=new Map();
+  for(var j=0;j<rows.length;j++){
+    var i=rows[j];
+    if(ti>=0 && R[i][5]!==ti) continue;
+    var k=R[i][keyIdx], arr=m.get(k);
+    if(!arr){arr=[];m.set(k,arr);}
+    arr.push(i);
+  }
+  var out=[];
+  m.forEach(function(arr,k){
+    var a=agg(arr); a.label=dictName? DT[dictName][k] : String(k); a.k=k;
+    out.push(a);
+  });
+  return out;
+}
+/* ΔROI 中轴图：右绿=ROI 提升，左红=ROI 下降；横轴按本维度最大 |ΔROI| 自适应，不再被压扁 */
+function wkDeltaSvg(items, opt){
+  opt=opt||{};
+  if(!items.length) return '<div class="empty">当前对比下没有可计算 ROI 环比的条目</div>';
+  var W=1040, lw=opt.lw||150, rw=opt.rw||116, T=30, B=34, rh=opt.rh||26;
+  var H=T+items.length*rh+B, bw=W-lw-rw, zero=lw+bw/2;
+  var mx=0.5;
+  items.forEach(function(d){ mx=Math.max(mx, Math.abs(d.dRoi||0)); });
+  mx=mx*1.12;
+  // 取「1/2/5 × 10^k」的整齐刻度上限，保证刻度不丑
+  var mag=Math.pow(10, Math.floor(Math.log10(mx))), nice=mx/mag;
+  nice = nice<=1?1:(nice<=2?2:(nice<=5?5:10));
+  mx=nice*mag;
+  var s='';
+  s+=txt(lw, 16, opt.leftName||'B 组 ← ROI 下降', {size:9.5, fill:'#c8362f', anchor:'end'});
+  s+=txt(W-rw, 16, (opt.rightName||'ROI 提升 → A 组'), {size:9.5, fill:'#12855a', anchor:'end'});
+  s+='<line x1="'+zero.toFixed(1)+'" y1="'+(T-6)+'" x2="'+zero.toFixed(1)+'" y2="'+(H-B+4)+'" stroke="#c9d5e8" stroke-width="1.4"/>';
+  [-1,-0.5,0,0.5,1].forEach(function(t){
+    var x=zero+bw/2*t, val=mx*t;
+    s+=gridLine(x, H-B+4, '#f2f5fa');
+    s+=txt(x, H-B+18, (val>0?'+':'')+(Math.abs(val)>=10? Math.round(val):n1(val)), {anchor:'middle', size:9});
+  });
+  items.forEach(function(d,i){
+    var y=T+i*rh, cy=y+rh/2, v=d.dRoi;
+    var nm=d.label.length>(opt.maxLab||11)? d.label.slice(0,(opt.maxLab||11)-1)+'…':d.label;
+    s+=txt(lw-8, cy+3.5, nm, {anchor:'end', size:10.5, fill:'#3c4d63', weight:600});
+    var color=v>=0?'#12855a':'#c8362f';
+    var w=Math.abs(v)/mx*(bw/2), x=v>=0? zero : zero-w;
+    if(w<1.5) w=1.5;
+    s+='<rect x="'+x.toFixed(1)+'" y="'+(y+4)+'" width="'+w.toFixed(1)+'" height="'+(rh-8)+'" rx="3" fill="'+color+'"'+
+       tip('<b>'+esc(d.label)+'</b><br>A ROI '+roiF(d.aRoi)+'　B ROI '+roiF(d.bRoi)+'<br>ROI 环比 '+(v>0?'+':'')+n2(v)+
+           '<br>A 付款 '+wan(d.aG)+' 万 / B 付款 '+wan(d.bG)+' 万')+'/>';
+    var lab=(v>0?'+':'')+n2(v);
+    s+=txt(v>=0? Math.min(W-rw-2, x+w+5) : Math.max(lw+2, x-5), cy+3.5, lab,
+      {anchor:v>=0?'start':'end', size:9.5, fill:color, weight:700});
+  });
+  return svgWrap(W,H,s);
+}
+/* 单个维度的「A/B 对比表 + ΔROI 中轴图」：环比核心是 ROI，付款金额仅作规模参考 */
+function wkDimPanel(id, rowsA, rowsB, keyIdx, dictName, lv2t, title){
+  var ga=wkGroup(rowsA,keyIdx,dictName,lv2t), gb=wkGroup(rowsB,keyIdx,dictName,lv2t);
+  var map={};
+  ga.forEach(function(d){map[d.label]={label:d.label, a:d};});
+  gb.forEach(function(d){ if(!map[d.label]) map[d.label]={label:d.label}; map[d.label].b=d; });
+  var items=Object.keys(map).map(function(k){
+    var o=map[k], a=o.a, b=o.b;
+    var aG=a?a.G:0, bG=b?b.G:0, aK=a?a.K:0, bK=b?b.K:0;
+    var aRoi=aK?aG/aK:NaN, bRoi=bK?bG/bK:NaN;
+    return {
+      label:k, aG:aG, bG:bG, aK:aK, bK:bK,
+      aS:a?a.S:0, bS:b?b.S:0, aN:a?a.N:0, bN:b?b.N:0,
+      aRoi:aRoi, bRoi:bRoi,
+      dRoi:(isFinite(aRoi)&&isFinite(bRoi))? aRoi-bRoi : NaN,
+      isNew:(bG<=0 && aG>0), isGone:(aG<=0 && bG>0)
+    };
+  });
+  if(!items.length) return '<div class="empty">当前选周下没有「'+esc(title)+'」维度的数据</div>';
+  // 中轴图：只画两边都有 ROI 的项，按 |ΔROI| 取 Top10，再按 ΔROI 排序
+  var forChart=items.filter(function(d){return isFinite(d.dRoi);})
+    .sort(function(x,y){ return Math.abs(y.dRoi)-Math.abs(x.dRoi); })
+    .slice(0,10).sort(function(x,y){ return y.dRoi-x.dRoi; });
+  var cols=[
+    {k:'label',t:title,align:'l',w:150},
+    {k:'aRoi',t:'A ROI',strong:true,f:function(v){return roiF(v);}},
+    {k:'bRoi',t:'B ROI',f:function(v){return roiF(v);}},
+    {k:'dRoi',t:'ROI 环比',strong:true,f:function(v,row){
+      if(row.isNew) return '<span style="color:#12855a;font-weight:700">新增</span>';
+      if(row.isGone) return '<span style="color:#c8362f;font-weight:700">停投</span>';
+      return isFinite(v)? '<span style="color:'+(v>=0?'#12855a':'#c8362f')+';font-weight:700">'+(v>0?'+':'')+n2(v)+'</span>' : '—';
+    }},
+    {k:'aG',t:'A 付款(万)',f:function(v){return wan(v);}},
+    {k:'bG',t:'B 付款(万)',f:function(v){return wan(v);}},
+    {k:'aK',t:'A 成本(万)',f:function(v){return wan(v);}},
+    {k:'aS',t:'A 送达',f:function(v){return nf(v);}}
+  ];
+  var tblRows=items.map(function(d){
+    d.absD = isFinite(d.dRoi)? Math.abs(d.dRoi) : (d.isNew||d.isGone? 1e6 : -1);
+    return d;
+  }).sort(function(x,y){ return y.absD - x.absD; });
+  var cmp=items.filter(function(d){return isFinite(d.dRoi);}).length;
+  return '<div class="wk-sub">'+
+    '<div class="wk-sub-h"><b>'+esc(title)+'</b><span class="note">A/B 两组合计 '+items.length+' 个取值（'+cmp+' 个可算 ROI 环比）· ROI 环比 = A ROI − B ROI（点差），付款金额仅作规模参考；下图取 |ΔROI| 最显著的 '+forChart.length+' 项</span></div>'+
+    wkDeltaSvg(forChart, {leftName:'B 组（'+(WK_B.length?WK_B.map(function(x){return x.slice(5);}).join('、'):'未选')+'）← ROI 下降', rightName:'ROI 提升 → A 组（'+(WK_A.length?WK_A.map(function(x){return x.slice(5);}).join('、'):'未选')+'）'})+
+    '<div style="margin-top:10px">'+tableHTML(id, cols, tblRows, {sortKey:'absD', sortDir:-1})+'</div>'+
+    '</div>';
+}
+/* 周维度人群策略变化：从「投放人群」的新增 / 停投 / 成本占比变动反推 */
+function buildWeekStrategy(rowsA, rowsB){
+  var ga=wkGroup(rowsA,4,'aud'), gb=wkGroup(rowsB,4,'aud');
+  var totA=agg(rowsA), totB=agg(rowsB);
+  var map={};
+  ga.forEach(function(d){map[d.label]={label:d.label,a:d};});
+  gb.forEach(function(d){ if(!map[d.label]) map[d.label]={label:d.label}; map[d.label].b=d; });
+  var added=[], dropped=[], shifted=[];
+  Object.keys(map).forEach(function(k){
+    var o=map[k], a=o.a, b=o.b;
+    var aK=a?a.K:0, bK=b?b.K:0, aS=a?a.S:0, bS=b?b.S:0;
+    var aG=a?a.G:0, bG=b?b.G:0;
+    var eff=function(K,S){return K>=300 || S>=3000;};
+    var aRoi=aK?aG/aK:NaN, bRoi=bK?bG/bK:NaN;
+    if(!eff(bK,bS) && eff(aK,aS)) added.push({label:k,K:aK,S:aS,G:aG,roi:aRoi});
+    else if(eff(bK,bS) && !eff(aK,aS)) dropped.push({label:k,K:bK,S:bS,G:bG,roi:bRoi});
+    else if(eff(aK,aS) && eff(bK,bS)){
+      var dSh=(totA.K?aK/totA.K:0)-(totB.K?bK/totB.K:0);
+      if(Math.abs(dSh)>=0.015 && Math.abs(aK-bK)>=2000)
+        shifted.push({label:k,dSh:dSh,aK:aK,bK:bK,aRoi:aRoi,bRoi:bRoi});
+    }
+  });
+  added.sort(function(x,y){return y.G-x.G;});
+  dropped.sort(function(x,y){return y.G-x.G;});
+  shifted.sort(function(x,y){return Math.abs(y.dSh)-Math.abs(x.dSh);});
+  var p=[];
+  var lead='对比 A 组（'+esc(wkRangeTxt(WK_A))+'）与 B 组（'+esc(wkRangeTxt(WK_B))+'），按「投放人群」看策略变化：';
+  if(!added.length && !dropped.length && !shifted.length){
+    p.push('<p>'+lead+'<b>无显著人群策略变化</b>——新增、停投人群与成本占比 ≥1.5pt 的放量/缩量均未出现。</p>');
+    return p.join('');
+  }
+  if(added.length){
+    p.push('<p><b>新增投放（'+added.length+' 个）</b>：'+added.slice(0,6).map(function(d){
+      return '「'+esc(d.label)+'」付款 '+wan(d.G)+' 万、ROI '+roiF(d.roi);
+    }).join('；')+'。'+(added.length>6?'等共 '+added.length+' 个。':'')+'</p>');
+  }
+  if(dropped.length){
+    p.push('<p><b>停投/撤量（'+dropped.length+' 个）</b>：'+dropped.slice(0,6).map(function(d){
+      return '「'+esc(d.label)+'」B 组付款 '+wan(d.G)+' 万、ROI '+roiF(d.roi);
+    }).join('；')+'。'+(dropped.length>6?'等共 '+dropped.length+' 个。':'')+'</p>');
+  }
+  if(shifted.length){
+    p.push('<p><b>明显调量（'+shifted.length+' 个）</b>：'+shifted.slice(0,6).map(function(d){
+      return '「'+esc(d.label)+'」成本占比 '+(d.dSh>0?'+':'')+(d.dSh*100).toFixed(1)+'pt'+
+        '（ROI '+roiF(d.bRoi)+' → '+roiF(d.aRoi)+'）';
+    }).join('；')+'。'+(shifted.length>6?'等共 '+shifted.length+' 个。':'')+'</p>');
+  }
+  var verdict=[];
+  var goodAdd=added.filter(function(d){return isFinite(d.roi)&&d.roi>=totA.G/totA.K;});
+  if(goodAdd.length) verdict.push('新增人群里有 '+goodAdd.length+' 个 ROI 高于本周整体（'+roiF(totA.G/totA.K)+'），属于有效的拉新/转化补充');
+  else if(added.length) verdict.push('新增人群整体 ROI 未跑赢本周均值（'+roiF(totA.G/totA.K)+'），需看后续放量的效率');
+  var badShift=shifted.filter(function(d){return d.dSh>0 && isFinite(d.aRoi)&&isFinite(d.bRoi)&&d.aRoi<d.bRoi;});
+  if(badShift.length) verdict.push('有 '+badShift.length+' 个放量人群效率反而下滑（如「'+esc(badShift[0].label)+'」ROI '+roiF(badShift[0].bRoi)+'→'+roiF(badShift[0].aRoi)+'），是本轮效率拖累点');
+  if(verdict.length) p.push('<p><b>判断</b>：'+verdict.join('；')+'。</p>');
+  return p.join('');
+}
+/* 周选择器：每周一行，A/B 两枚勾选 */
+function wkPickerHtml(){
+  var base=filtered('date'), byWk={};
+  for(var i=0;i<base.length;i++){
+    var r=R[base[i]], k=DATE2WK[DT.date[r[0]]], o=byWk[k];
+    if(!o){o={S:0,G:0,K:0};byWk[k]=o;}
+    o.S+=r[10]; o.G+=r[15]; o.K+=r[16];
+  }
+  var rows=WK_LIST.map(function(w){
+    var o=byWk[w.k]||{S:0,G:0,K:0};
+    return '<tr class="'+(w.days<5?'wk-short':'')+'">'+
+      '<td class="l"><b>'+w.k+'</b>'+(w.days<5?' <span class="wk-badge">残周</span>':'')+'</td>'+
+      '<td class="l">'+w.from.slice(5)+' ~ '+w.to.slice(5)+'</td>'+
+      '<td>'+w.days+' 天</td>'+
+      '<td>'+nf(o.S)+'</td>'+
+      '<td>'+wan(o.G)+' 万</td>'+
+      '<td>'+roiF(o.K?o.G/o.K:NaN)+'</td>'+
+      '<td><button class="wk-pick '+(WK_A.indexOf(w.k)>=0?'on':'')+'" data-wk="A" data-k="'+w.k+'">A</button></td>'+
+      '<td><button class="wk-pick '+(WK_B.indexOf(w.k)>=0?'on':'')+'" data-wk="B" data-k="'+w.k+'">B</button></td>'+
+      '</tr>';
+  }).join('');
+  return '<div class="tw" style="max-height:330px;overflow-y:auto"><table><thead><tr>'+
+    '<th class="l">ISO 周</th><th class="l">日期范围</th><th>天数</th><th>送达</th><th>付款金额</th><th>ROI</th><th>A 组</th><th>B 组</th>'+
+    '</tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function renderWeek(){
+  var rowsA=wkRows(WK_A), rowsB=wkRows(WK_B);
+  var a=agg(rowsA), b=agg(rowsB), ma=metrics(a), mb=metrics(b);
+  $('#wkScope').innerHTML='<span class="tag n">A '+wkRangeTxt(WK_A)+' vs B '+wkRangeTxt(WK_B)+'</span>';
+  $('#wkPick').innerHTML=wkPickerHtml();
+
+  if(!rowsA.length && !rowsB.length){
+    ['#wkOverview','#wkAud','#wkComp','#wkKw','#wkXcat','#wkStrategy'].forEach(function(sel){
+      $(sel).innerHTML='<div class="empty">当前选周下无数据，请在上方勾选 A / B 组周</div>';
+    });
+    return;
+  }
+  var rate=function(x,y){ return (isFinite(x)&&isFinite(y)&&y!==0)? (x-y)/y : NaN; };
+  var dlt=function(x,y){ return (isFinite(x)&&isFinite(y))? x-y : NaN; };
+  var fmtRate=function(v){ return isFinite(v)? (v>0?'+':'')+(v*100).toFixed(1)+'%' : '—'; };
+  // 量级指标只给 A/B 值、不做环比；核心环比是 ROI（点差），率指标用百分点
+  var card=function(name,val,prev,cur,prevV,isRate,withDelta){
+    var em;
+    if(withDelta){
+      var dv = isRate? dlt(cur,prevV) : cur-prevV;
+      var cls = !isFinite(dv)? '' : (dv>0.0005?' g':(dv<-0.0005?' b':''));
+      var txt2 = !isFinite(dv)? '无环比' : (isRate? ((dv>0?'+':'')+dv.toFixed(2)+'pt') : ((dv>0?'+':'')+n2(dv)));
+      em='<em class="'+cls.trim()+'">B '+prev+'　环比 '+txt2+'</em>';
+    } else {
+      em='<em>B 组 '+prev+'</em>';
+    }
+    return '<div class="ac"><i>'+name+'</i><b>'+val+'</b>'+em+'</div>';
+  };
+  $('#wkOverview').innerHTML='<div class="adj-head">'+
+    card('ROI（核心环比）', roiF(ma.roi), roiF(mb.roi), ma.roi, mb.roi, false, true)+
+    card('新客占比', pc(ma.newr), pc(mb.newr), ma.newr*100, mb.newr*100, true, true)+
+    card('付款转化率', pc(ma.pconv), pc(mb.pconv), ma.pconv*100, mb.pconv*100, true, true)+
+    card('送达成功', nf(a.S), nf(b.S), a.S, b.S, false, false)+
+    card('营销成本(万)', wan(a.K), wan(b.K), a.K, b.K, false, false)+
+    card('付款金额(万)', wan(a.G), wan(b.G), a.G, b.G, false, false)+
+    card('新客数', nf(a.N), nf(b.N), a.N, b.N, false, false)+
+    '</div>'+
+    '<div class="note" style="margin-top:8px">环比核心看 <b>ROI（A ROI − B ROI，点差）</b>与率指标；付款金额、送达、成本、新客数仅列 A/B 规模值，不做绝对值环比。A 组 '+rowsA.length+' 个投放单元、B 组 '+rowsB.length+' 个；'+
+    (WK_A.length!==WK_B.length? '<b>两组周数不同（'+WK_A.length+' vs '+WK_B.length+' 周），量级不可直接比，请重点看 ROI 与占比。</b>' : '两组周数相同。')+
+    '</div>';
+  var dimNames={aud:'投放人群', cat:'人群分类'};
+  $('#wkAud').innerHTML='<div class="wk-dim-h"><span class="seg" id="wkDimSeg"><button data-d="aud" class="'+(WK_DIM==='aud'?'on':'')+'">投放人群</button>'+
+    '<button data-d="cat" class="'+(WK_DIM==='cat'?'on':'')+'">人群分类</button></span>'+
+    '<span class="note">当前维度：'+dimNames[WK_DIM]+'（B 组 → A 组 环比）</span></div>'+
+    wkDimPanel('wkTblAud', rowsA, rowsB, WK_DIM==='aud'?4:3, WK_DIM, null, dimNames[WK_DIM]);
+  $('#wkComp').innerHTML=wkDimPanel('wkTblComp', rowsA, rowsB, 6, 'lv2', '竞品品牌', '竞品品牌');
+  $('#wkKw').innerHTML=wkDimPanel('wkTblKw', rowsA, rowsB, 6, 'lv2', '关键词', '关键词');
+  $('#wkXcat').innerHTML=wkDimPanel('wkTblXcat', rowsA, rowsB, 6, 'lv2', '跨品类目', '跨品类目');
+  $('#wkStrategy').innerHTML=buildWeekStrategy(rowsA, rowsB);
+}
+
+/* 周模块交互（事件委托） */
+document.addEventListener('click', function(e){
+  var b=e.target.closest ? e.target.closest('.wk-pick') : null;
+  if(b){
+    var k=b.getAttribute('data-k'), grp=b.getAttribute('data-wk');
+    var arr=grp==='A'?WK_A:WK_B;
+    var idx=arr.indexOf(k);
+    if(idx>=0) arr.splice(idx,1); else arr.push(k);
+    renderWeek();
+    return;
+  }
+  var d=e.target.closest ? e.target.closest('#wkDimSeg button') : null;
+  if(d){ WK_DIM=d.getAttribute('data-d'); renderWeek(); }
+});
+
+/* =========================================================
    10. 右侧筛选 UI
    ========================================================= */
 var OPEN={time:true, dir:true, cat:true, aud:false, sku:false, cp:false};
@@ -3411,8 +4119,10 @@ function syncFilters(){
   var isAll = ST.from===MD.first && ST.to===MD.last;
   var days=0;
   for(var qi=0;qi<DT.date.length;qi++){ var qd=DT.date[qi]; if(qd>=ST.from&&qd<=ST.to) days++; }
-  // 结果条
-  var a=agg(f), m=metrics(a);
+  // 结果条（与总览同口径：无维度筛选时并入电子围栏）
+  var a=agg(f);
+  if(ebInOverview()) addAgg(a, ebAgg(ebFiltered()));
+  var m=metrics(a);
   $('#rres').innerHTML=
     '<div class="c"><i>投放单元</i><b id="rres-n">'+nf(a.n)+'</b></div>'+
     '<div class="c"><i>发送成功</i><b>'+nf(a.S)+'</b></div>'+
@@ -3448,14 +4158,22 @@ function changed(){
   flash($('.mini .m'));
 }
 function renderAll(){
-  var aRows=filtered(), a=agg(aRows);
+  var aRows=filtered(), a0=agg(aRows);
+  // 总览 = 画像营销 + 电子围栏（其余板块只看画像营销，电子围栏单独成板块）
+  var ebL = ebInOverview()? ebFiltered() : [];
+  EB_IN_OV = ebL.length>0;
+  var ebA = ebAgg(ebL);
+  var a = addAgg(copyAgg(a0), ebA);
   var pr=prevRange(), pa=pr? aggRange(pr[0],pr[1]) : null;
   renderMini(a);
   renderKPIs(a, pa);
-  renderTrend(aRows, M.roi.v(a));
+  renderTrend(aRows, M.roi.v(a), ebL);
   renderFunnel(a, metrics(a));
-  renderDonut(aRows);
+  renderDonut(aRows, ebA);
+  renderEB();
   renderMonthly(aRows);
+  renderWeek();
+  renderCmp();
   renderDir();
   renderRadar();
   renderCat(aRows);
@@ -3522,7 +4240,8 @@ $$('.seg').forEach(function(seg){
     Array.prototype.forEach.call(seg.children,function(x){x.classList.remove('on');});
     b.classList.add('on');
     var aRows=filtered(), a=agg(aRows);
-    if(seg.id==='granSeg'){ GRAIN=b.dataset.g; renderTrend(aRows, M.roi.v(a)); }
+    var ebL = ebInOverview()? ebFiltered() : [];
+    if(seg.id==='granSeg'){ GRAIN=b.dataset.g; renderTrend(aRows, M.roi.v(addAgg(copyAgg(a), ebAgg(ebL))), ebL); }
     if(seg.id==='catSeg'){ CAT_METRIC=b.dataset.m; renderCat(aRows); }
     if(seg.id==='cpSeg'){ CP_METRIC=b.dataset.m; renderCopy(); }
     if(seg.id==='exSeg'){ EX_ORDER=b.dataset.o; renderExamples(); }
@@ -3568,51 +4287,18 @@ document.addEventListener('click', function(e){
   if(b.dataset.act==='regen' || b.dataset.act==='auto'){
     if(NOTES.blocks) delete NOTES.blocks[id];
     noteSave();
-    if(id.indexOf('ph-')===0) renderPhaseText();
+    if(id.indexOf('eb-')===0) renderEBText();
+    else if(id.indexOf('ph-')===0) renderPhaseText();
     else if(id.indexOf('adj-')===0) renderAdjustText();
     else if(id.indexOf('m-')===0) renderMonthlyText(); else renderAnalysis();
     toast(b.dataset.act==='regen'? '已按当前筛选重写该段' : '已恢复自动生成');
   }
 });
 $('#anRegen').addEventListener('click', function(){
-  NOTES.blocks={}; noteSave(); renderAnalysis(); renderMonthlyText(); renderAdjustText(); renderPhaseText(); toast('全部段落已按当前筛选重写');
+  NOTES.blocks={}; noteSave(); renderAnalysis(); renderMonthlyText(); renderAdjustText(); renderPhaseText(); renderEBText(); toast('全部段落已按当前筛选重写');
 });
 $('#anReset').addEventListener('click', function(){
-  NOTES={}; noteSave(); renderAnalysis(); renderMonthlyText(); renderAdjustText(); renderPhaseText(); toast('已清空本机改动，恢复自动文字');
-});
-
-/* ---------- 导出当前筛选明细 CSV（BOM + CRLF + 全字段引号，Excel 双击不乱码） ---------- */
-function csvCell(v){
-  var t = String(v==null? '' : v);
-  return '"' + t.replace(/"/g,'""') + '"';
-}
-$('#csvBtn').addEventListener('click', function(){
-  try{
-    var list=filtered(), a=agg(list);
-    if(!list.length){ toast('当前筛选下没有数据可导出'); return; }
-    var head=['日期','规格','营销方向','人群分类','投放人群','二级维度类型','二级维度','文案类别','PLUS分层',
-      '目标发送人数','发送成功人数','进店点击数','加购人数','下单人数','付款人数','付款金额(元)','营销成本(元)','付款新客数',
-      '触达成功率','进店率','加购率','进店转化率','付款转化率','新客占比','ROI'];
-    var lines=[head.map(csvCell).join(',')];
-    list.sort(function(x,y){ return DT.date[R[x][0]] < DT.date[R[y][0]] ? -1 : 1; });
-    list.forEach(function(i){
-      var r=R[i], o={T:r[9],S:r[10],V:r[11],C:r[12],O:r[13],P:r[14],G:r[15],K:r[16],N:r[17]}, mt=metrics(o);
-      lines.push([
-        DT.date[r[0]], DT.sku[r[1]], DT.dir[r[2]], DT.cat[r[3]], DT.aud[r[4]], DT.lv2t[r[5]], DT.lv2[r[6]],
-        DT.cp[r[7]], DT.plus[r[8]],
-        r[9], r[10], r[11], r[12], r[13], r[14], r[15].toFixed(2), r[16].toFixed(2), r[17],
-        pc(mt.reach), pc(mt.enter), pc(mt.cart), pc(mt.oconv), pc(mt.pconv), pc(mt.newr), roiF(mt.roi)
-      ].map(csvCell).join(','));
-    });
-    var txt='\uFEFF'+lines.join('\r\n');
-    var blob=new Blob([txt],{type:'text/csv;charset=utf-8'});
-    var url=URL.createObjectURL(blob);
-    var el=document.createElement('a');
-    el.href=url; el.download='信尔美玛仕度肽_投放明细_'+ST.from+'_'+ST.to+'_'+list.length+'条.csv';
-    document.body.appendChild(el); el.click();
-    setTimeout(function(){ URL.revokeObjectURL(url); el.remove(); },1500);
-    toast('已导出 '+nf(list.length)+' 条投放单元明细');
-  }catch(err){ toast('导出失败：'+err.message); }
+  NOTES={}; noteSave(); renderAnalysis(); renderMonthlyText(); renderAdjustText(); renderPhaseText(); renderEBText(); toast('已清空本机改动，恢复自动文字');
 });
 
 /* =========================================================
@@ -3620,43 +4306,392 @@ $('#csvBtn').addEventListener('click', function(){
    ========================================================= */
 $('#expBtn').addEventListener('click', function(){
   try{
-    var clone=document.documentElement.cloneNode(true);
-    // 清掉动态渲染内容，避免重开后体积翻倍
-    ['#kpis','#strip','#trend','#trendHint','#trendCamp','#funnel','#donut',
-     '#mTable','#mCombo','#mStruct','#mStructLg','#mDecomp','#mNew','#mText','#mScope',
-     '#dirCards','#dirBars','#dirRadar','#dirScope',
-     '#catChart','#catBubble','#catTable','#catScope',
-     '#segBody','#segScope','#audTable','#skuChart','#skuTable','#skuScope',
-     '#spCards','#spTable','#spScope',
-     '#cpChart','#cpGroup','#cpMatrix','#cpTable','#cpScope','#exGrid','#exScope',
-     '#adjSeg','#adjHead','#adjCols','#adjFlow','#adjText',
-     '#phCards','#phTimeline','#phDots','#phDumb','#phTable','#phText','#phScope',
-     '#ana','#rres','#chips','#fgroups','#mini','#nav'].forEach(function(sel){
-      var el=clone.querySelector(sel); if(el) el.innerHTML='';
+    // ===== 静态快照导出：只打包当前已渲染的图表/表格/文字，不带原始明细 =====
+    var info={from:ST.from, to:ST.to};
+    var parts=[];
+    FILT_KEYS.forEach(function(k){
+      if(ST[k].length && ST[k].length<DT[FILT_DICT[k]].length){
+        parts.push(FILT_NAME[k]+'='+(ST[k].length===1? ST[k][0] : ST[k].length+' 项'));
+      }
     });
-    // 分享版是只读快照：去掉编辑态与编辑按钮，避免收件人看到「编辑文字分析」却不知道不能写
-    clone.querySelectorAll('[contenteditable]').forEach(function(el){ el.removeAttribute('contenteditable'); });
+    info.filt=parts.length? parts.join(' / ') : '未设维度筛选';
+
+    var clone=document.documentElement.cloneNode(true);
+    var i, nodes;
+
+    // 1) 先删掉所有脚本（含 DATA 原始行、NOTES、交互逻辑），分享版不再携带任何原始明细
+    nodes=clone.querySelectorAll('script');
+    for(i=0;i<nodes.length;i++) nodes[i].remove();
+
+    // 2) 删掉筛选/日期/顶栏操作/编辑按钮等交互控件，只保留导航
+    nodes=clone.querySelectorAll('.rail-date,.rail-flt,.topacts,.toast,#edHint,.acts,#anRegen,#anReset');
+    for(i=0;i<nodes.length;i++){
+      if(nodes[i].id==='anRegen' || nodes[i].id==='anReset'){ var par=nodes[i].parentNode; if(par) par.remove(); }
+      else nodes[i].remove();
+    }
+    // 去编辑态
+    nodes=clone.querySelectorAll('[contenteditable]');
+    for(i=0;i<nodes.length;i++) nodes[i].removeAttribute('contenteditable');
     var cBody=clone.querySelector('body'); if(cBody) cBody.classList.remove('editing');
-    var edt=clone.querySelector('#edtBtn'); if(edt) edt.style.display='none';
-    var eHint=clone.querySelector('#edHint'); if(eHint) eHint.style.display='none';
-    var ns=clone.querySelector('#NOTES');
-    if(ns) ns.textContent=JSON.stringify(NOTES).replace(/<\//g,'<\\/');
+
+    // 3) 所有分段选择器（按月/按周、调整月份对、排序…）→ 固化为当前选中项的静态标签
+    nodes=clone.querySelectorAll('.seg');
+    for(i=0;i<nodes.length;i++){
+      var onb=nodes[i].querySelector('button.on') || nodes[i].querySelector('button');
+      if(onb && onb.textContent.trim()) nodes[i].innerHTML='<span class="snap-pill">'+esc(onb.textContent.trim())+'</span>';
+      else nodes[i].remove();
+    }
+
+    // 3b) 周期环比的自定义日期控件 → 固化为当前周期静态标签
+    var cmpPick=clone.querySelector('#cmpPick');
+    if(cmpPick){
+      var cmpSt=cmpPick.querySelector('.cmp-static');
+      cmpPick.innerHTML='<span class="cmp-static" style="display:inline-block">'+(cmpSt?esc(cmpSt.textContent):'')+'</span>';
+    }
+
+    // 4) 把「随筛选/点表头」这类交互提示改成静态说明
+    var hintTxt=function(root){
+      root.querySelectorAll('.hint,.desc').forEach(function(el){
+        el.textContent=el.textContent
+          .replace('按付款金额降序，点表头可换排序','按付款金额降序')
+          .replace('随筛选重写，可手动改写','导出时的分析文字')
+          .replace('随筛选自动重写，可手动改写并保存','导出时的分析文字');
+      });
+    };
+    hintTxt(clone);
+    var cs=clone.querySelector('#catScope'); if(cs) cs.textContent='';
+    var ft=clone.querySelector('#footer');
+    if(ft) ft.innerHTML=ft.innerHTML.replace('分析文字为本机可编辑内容，默认随筛选自动重写。',
+      '<b>本文件为静态快照</b>：仅含导出时的图表、表格与文字批注，不含原始投放明细；筛选、排序、重写均不可用。');
+
+    // 5) 顶栏：快照徽标 + 口径副标题
+    var h1=clone.querySelector('.brand h1');
+    if(h1) h1.insertAdjacentHTML('beforeend','<i class="snap-tag">静态快照</i>');
+    var sub=clone.querySelector('#subline');
+    if(sub){
+      sub.textContent='静态快照 · '+info.from+' ~ '+info.to+' · '+info.filt+' · 不含原始明细';
+      sub.removeAttribute('title');
+    }
+
+    // 6) 正文顶部说明条
+    var main=clone.querySelector('main');
+    if(main) main.insertAdjacentHTML('afterbegin',
+      '<div class="snap-note"><b>静态快照</b>：仅包含导出时的图表、表格与文字批注（当前口径 '+esc(info.from)+' ~ '+esc(info.to)+'；'+esc(info.filt)+'）。'+
+      '本文件不含任何原始投放明细，也不能筛选、排序或改写；要换口径请回原看板重新筛选后再导出。</div>');
+
+    // 7) 快照样式
+    var head=clone.querySelector('head');
+    if(head) head.insertAdjacentHTML('beforeend',
+      '<style id="snapCSS">'+
+      '.snap-note{background:#eef4ff;border:1px solid #cfe0fb;color:#264a82;border-radius:10px;padding:9px 13px;font-size:12px;line-height:1.7}'+
+      '.snap-note b{color:#173c74}'+
+      '.snap-tag{display:inline-block;vertical-align:2px;margin-left:7px;font-style:normal;font-size:10px;font-weight:600;color:#2d5bb8;background:#e8f0fe;border-radius:5px;padding:1px 6px;letter-spacing:.3px}'+
+      '.seg{border:0!important;background:transparent!important;overflow:visible!important}'+
+      '.snap-pill{display:inline-block;padding:4px 10px;border-radius:7px;background:#eef4ff;color:#2d5bb8;font-size:11px;font-weight:600;white-space:nowrap}'+
+      '.rail{height:auto!important}'+
+      '.wk-pick{pointer-events:none!important}'+
+      '</style>');
+
+    // 8) 极简运行脚本：只做左侧导航切换 + 悬浮提示，不读取任何数据
+    var snapJs='(function(){'+
+      'var nav=document.getElementById("nav");if(!nav)return;'+
+      'var links=[].slice.call(nav.querySelectorAll("a[data-p]"));'+
+      'function show(id){if(!document.getElementById(id))return;'+
+      'links.forEach(function(a){var on=a.getAttribute("data-p")===id;a.classList.toggle("on",on);'+
+      'var el=document.getElementById(a.getAttribute("data-p"));if(el)el.classList.toggle("on",on);});'+
+      'window.scrollTo(0,0);}'+
+      'links.forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();show(a.getAttribute("data-p"));});});'+
+      'var start=(location.hash||"").slice(1);'+
+      'if(!start){var cur=links.filter(function(a){return a.classList.contains("on");})[0];'+
+      'start=cur?cur.getAttribute("data-p"):(links[0]&&links[0].getAttribute("data-p"));}'+
+      'show(start);'+
+      'var box=document.getElementById("tip");'+
+      'if(box)document.addEventListener("mousemove",function(e){'+
+      'var t=e.target.closest?e.target.closest("[data-tip]"):null;'+
+      'if(t){box.innerHTML=t.getAttribute("data-tip");box.classList.add("on");'+
+      'var w=box.offsetWidth,h=box.offsetHeight,x=e.clientX+14,y=e.clientY+16;'+
+      'if(x+w>window.innerWidth-10)x=e.clientX-w-14;'+
+      'if(y+h>window.innerHeight-10)y=e.clientY-h-12;'+
+      'box.style.left=x+"px";box.style.top=y+"px";}else box.classList.remove("on");});'+
+      '})();';
+    var cBody2=clone.querySelector('body');
+    if(cBody2) cBody2.insertAdjacentHTML('beforeend','<script>'+snapJs+'<\/script>');
+
     var html='<!DOCTYPE html>\n'+clone.outerHTML;
     var blob=new Blob([html],{type:'text/html;charset=utf-8'});
     var url=URL.createObjectURL(blob);
     var a=document.createElement('a');
-    a.href=url; a.download='信尔美玛仕度肽看板_分享版.html';
+    a.href=url; a.download='信尔美玛仕度肽看板_静态快照.html';
     document.body.appendChild(a); a.click();
     setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); },1500);
-    toast('已导出，批注随文件一起带走');
+    toast('已导出静态快照（仅图表与批注，不含原始明细）');
   }catch(err){ toast('导出失败：'+err.message); }
 });
+
+/* =========================================================
+   周期环比（自定义起止日期，可精确到日；默认最近两个完整周 = 周环比）
+   A 组=本期，B 组=对比期；核心环比 = ROI 点差（A−B），率指标=百分点
+   板块：投放数据汇总 / 投放人群 / 竞品品牌 / 跨品细拆人群及其细分类目
+   ========================================================= */
+var CMP = null;   // {aFrom,aTo,bFrom,bTo,preset}
+function cmpInit(){
+  var f = (typeof wkFullWeeks==='function') ? wkFullWeeks() : [];
+  var dmin = MD.first, dmax = MD.last;
+  function shift(ds, days){
+    var d = new Date(ds+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+days);
+    return d.toISOString().slice(0,10);
+  }
+  if(f.length>=2){
+    var a=f[f.length-1], b=f[f.length-2];
+    CMP={aFrom:a.from,aTo:a.to,bFrom:b.from,bTo:b.to,preset:'last2w'};
+  } else {
+    CMP={aFrom:shift(dmax,-6),aTo:dmax,bFrom:shift(dmax,-13),bTo:shift(dmax,-7),preset:'last7'};
+  }
+}
+function cmpDateStr(from,to){ return from.slice(5)+'~'+to.slice(5); }
+function cmpDays(from,to){
+  return Math.round((Date.parse(to+'T00:00:00Z')-Date.parse(from+'T00:00:00Z'))/86400000)+1;
+}
+/* 沿用全局维度筛选（除日期外），仅按 [from,to] 取行 */
+function cmpRows(from,to){
+  var base=filtered('date'), out=[];
+  for(var j=0;j<base.length;j++){
+    var i=base[j], ds=DT.date[R[i][0]];
+    if(ds>=from && ds<=to) out.push(i);
+  }
+  return out;
+}
+function cmpGroup(rows, keyIdx, dictName, lv2t, catName){
+  var ti = lv2t!=null ? DT.lv2t.indexOf(lv2t) : -1;
+  var ci = catName!=null ? DT.cat.indexOf(catName) : -1;
+  var m=new Map();
+  for(var j=0;j<rows.length;j++){
+    var i=rows[j];
+    if(ti>=0 && R[i][5]!==ti) continue;
+    if(ci>=0 && R[i][3]!==ci) continue;
+    var k=R[i][keyIdx], arr=m.get(k);
+    if(!arr){arr=[];m.set(k,arr);}
+    arr.push(i);
+  }
+  var out=[];
+  m.forEach(function(arr,k){
+    var a=agg(arr); a.label=dictName? DT[dictName][k] : String(k); a.k=k;
+    out.push(a);
+  });
+  return out;
+}
+/* A/B 对比 + ΔROI 中轴图（复用 wkDeltaSvg 的自适应刻度） */
+function cmpDimPanel(id, rowsA, rowsB, keyIdx, dictName, lv2t, catName, title){
+  var ga=cmpGroup(rowsA,keyIdx,dictName,lv2t,catName);
+  var gb=cmpGroup(rowsB,keyIdx,dictName,lv2t,catName);
+  var map={};
+  ga.forEach(function(d){map[d.label]={label:d.label,a:d};});
+  gb.forEach(function(d){ if(!map[d.label]) map[d.label]={label:d.label}; map[d.label].b=d; });
+  var items=Object.keys(map).map(function(k){
+    var o=map[k], a=o.a, b=o.b;
+    var aG=a?a.G:0, bG=b?b.G:0, aK=a?a.K:0, bK=b?b.K:0;
+    var aRoi=aK?aG/aK:NaN, bRoi=bK?bG/bK:NaN;
+    return {
+      label:k, aG:aG, bG:bG, aK:aK, bK:bK,
+      aS:a?a.S:0, bS:b?b.S:0, aN:a?a.N:0, bN:b?b.N:0,
+      aRoi:aRoi, bRoi:bRoi,
+      dRoi:(isFinite(aRoi)&&isFinite(bRoi))? aRoi-bRoi : NaN,
+      isNew:(bG<=0 && aG>0), isGone:(aG<=0 && bG>0)
+    };
+  });
+  if(!items.length) return '<div class="empty">当前周期下没有「'+esc(title)+'」维度的数据</div>';
+  var forChart=items.filter(function(d){return isFinite(d.dRoi);})
+    .sort(function(x,y){ return Math.abs(y.dRoi)-Math.abs(x.dRoi); })
+    .slice(0,10).sort(function(x,y){ return y.dRoi-x.dRoi; });
+  var cols=[
+    {k:'label',t:title,align:'l',w:150},
+    {k:'aRoi',t:'A ROI',strong:true,f:function(v){return roiF(v);}},
+    {k:'bRoi',t:'B ROI',f:function(v){return roiF(v);}},
+    {k:'dRoi',t:'ROI 环比',strong:true,f:function(v,row){
+      if(row.isNew) return '<span style="color:#12855a;font-weight:700">新增</span>';
+      if(row.isGone) return '<span style="color:#c8362f;font-weight:700">停投</span>';
+      return isFinite(v)? '<span style="color:'+(v>=0?'#12855a':'#c8362f')+';font-weight:700">'+(v>0?'+':'')+n2(v)+'</span>' : '—';
+    }},
+    {k:'aG',t:'A 付款(万)',f:function(v){return wan(v);}},
+    {k:'bG',t:'B 付款(万)',f:function(v){return wan(v);}},
+    {k:'aK',t:'A 成本(万)',f:function(v){return wan(v);}},
+    {k:'aS',t:'A 送达',f:function(v){return nf(v);}}
+  ];
+  var tblRows=items.map(function(d){
+    d.absD = isFinite(d.dRoi)? Math.abs(d.dRoi) : (d.isNew||d.isGone? 1e6 : -1);
+    return d;
+  }).sort(function(x,y){ return y.absD - x.absD; });
+  var cmp=items.filter(function(d){return isFinite(d.dRoi);}).length;
+  var aTxt=cmpDateStr(CMP.aFrom,CMP.aTo), bTxt=cmpDateStr(CMP.bFrom,CMP.bTo);
+  return '<div class="wk-sub">'+
+    '<div class="wk-sub-h"><b>'+esc(title)+'</b><span class="note">A/B 两组合计 '+items.length+' 个取值（'+cmp+' 个可算 ROI 环比）· ROI 环比 = A ROI − B ROI（点差），付款金额仅作规模参考；下图取 |ΔROI| 最显著的 '+forChart.length+' 项</span></div>'+
+    wkDeltaSvg(forChart, {leftName:'B 组（'+bTxt+'）← ROI 下降', rightName:'ROI 提升 → A 组（'+aTxt+'）'})+
+    '<div style="margin-top:10px">'+tableHTML(id, cols, tblRows, {sortKey:'absD', sortDir:-1})+'</div>'+
+    '</div>';
+}
+/* 周期解读：敢下判断，点出效率变化主因与跨品细分类目极值 */
+function cmpNarrative(rowsA, rowsB, ma, mb, a, b){
+  var dRoi = (isFinite(ma.roi)&&isFinite(mb.roi)) ? ma.roi-mb.roi : NaN;
+  var dNew = (isFinite(ma.newr)&&isFinite(mb.newr)) ? (ma.newr-mb.newr)*100 : NaN;
+  var aTxt=cmpDateStr(CMP.aFrom,CMP.aTo), bTxt=cmpDateStr(CMP.bFrom,CMP.bTo);
+  var da=cmpDays(CMP.aFrom,CMP.aTo), db=cmpDays(CMP.bFrom,CMP.bTo);
+  var p=[];
+  p.push('<p>本期 A（'+aTxt+'，'+da+' 天）ROI <b>'+roiF(ma.roi)+'</b>，对比期 B（'+bTxt+'，'+db+' 天）ROI <b>'+roiF(mb.roi)+'</b>，'+
+    (isFinite(dRoi)? '<b>'+(dRoi>=0?'提升 ':'下滑 ')+Math.abs(dRoi).toFixed(2)+' 点</b>' : '无法计算 ROI 环比')+
+    '；新客占比 '+(isFinite(dNew)? (dNew>=0?'+':'')+dNew.toFixed(1)+'pt' : '—')+
+    '。'+(da!==db? '<b>两组天数不同（'+da+' vs '+db+' 天），送达/成本/付款金额等规模值不可直接比，请重点看 ROI 与率指标。</b>' : '两组天数相同，规模与效率均可直接对比。')+'</p>');
+  // 投放人群里 ROI 变动最大的
+  var ga=cmpGroup(rowsA,4,'aud'), gb=cmpGroup(rowsB,4,'aud');
+  var pm={};
+  ga.forEach(function(d){pm[d.label]={a:d};});
+  gb.forEach(function(d){ if(!pm[d.label]) pm[d.label]={}; pm[d.label].b=d; });
+  var aud=[];
+  Object.keys(pm).forEach(function(k){
+    var o=pm[k], aa=o.a, bb=o.b;
+    var ar=aa&&aa.K?aa.G/aa.K:NaN, br=bb&&bb.K?bb.G/bb.K:NaN;
+    if(isFinite(ar)&&isFinite(br)&&(aa.G>0||bb.G>0)) aud.push({label:k,d:ar-br,ar:ar,br:br,g:aa?aa.G:0});
+  });
+  aud.sort(function(x,y){return Math.abs(y.d)-Math.abs(x.d);});
+  if(aud.length){
+    var top=aud[0];
+    p.push('<p><b>投放人群</b>中 ROI 变动最显著的是「'+esc(top.label)+'」（'+n2(top.br)+' → '+n2(top.ar)+'，"'+
+      (top.d>=0?'+':'')+n2(top.d)+' 点"），'+(top.d>=0?'是本轮效率改善的主要来源':'是本轮效率拖累点')+'。</p>');
+  }
+  // 跨品细分类目极值
+  var xa=cmpGroup(rowsA,6,'lv2','跨品类目','跨类目拉新'), xb=cmpGroup(rowsB,6,'lv2','跨品类目','跨类目拉新');
+  var xm={};
+  xa.forEach(function(d){xm[d.label]={a:d};});
+  xb.forEach(function(d){ if(!xm[d.label]) xm[d.label]={}; xm[d.label].b=d; });
+  var xitems=[];
+  Object.keys(xm).forEach(function(k){
+    var o=xm[k], aa=o.a, bb=o.b;
+    var ar=aa&&aa.K?aa.G/aa.K:NaN, br=bb&&bb.K?bb.G/bb.K:NaN;
+    if(isFinite(ar)) xitems.push({label:k,ar:ar,br:br,d:(isFinite(br)?ar-br:NaN),g:aa.G});
+  });
+  if(xitems.length){
+    var best=xitems.slice().sort(function(x,y){return y.ar-x.ar;})[0];
+    var mv=xitems.filter(function(d){return isFinite(d.d);}).sort(function(x,y){return Math.abs(y.d)-Math.abs(x.d);})[0];
+    var s='<p><b>跨品细分类目</b>：本期 '+xitems.length+' 个类目在投，ROI 最高的是「'+esc(best.label)+'」（'+n2(best.ar)+'，付款 '+wan(best.g)+' 万）';
+    if(mv) s+='；环比变动最大的是「'+esc(mv.label)+'」（'+roiF(mv.br)+' → '+roiF(mv.ar)+'）。';
+    else s+='。';
+    p.push(s+'</p>');
+  }
+  return p.join('');
+}
+function cmpPickerHtml(){
+  var presets=[
+    {k:'last2w',t:'最近两完整周'},{k:'last7',t:'近7天 vs 前7天'},{k:'last30',t:'近30天 vs 前30天'},
+    {k:'month',t:'本月 vs 上月'},{k:'promo',t:'618 vs 双11'}
+  ];
+  var pg=presets.map(function(p){
+    return '<button data-cp="'+p.k+'" class="'+(CMP.preset===p.k?'on':'')+'">'+p.t+'</button>';
+  }).join('');
+  return '<div class="cmp-bar">'+
+    '<div class="cmp-row"><span class="cmp-lbl">A 组（本期）</span>'+
+      '<input type="date" id="cmpAF" min="'+MD.first+'" max="'+MD.last+'" value="'+CMP.aFrom+'">'+
+      '<span class="cmp-sep">至</span><input type="date" id="cmpAT" min="'+MD.first+'" max="'+MD.last+'" value="'+CMP.aTo+'">'+
+      '<span class="cmp-days" id="cmpAD"></span></div>'+
+    '<div class="cmp-row"><span class="cmp-lbl">B 组（对比期）</span>'+
+      '<input type="date" id="cmpBF" min="'+MD.first+'" max="'+MD.last+'" value="'+CMP.bFrom+'">'+
+      '<span class="cmp-sep">至</span><input type="date" id="cmpBT" min="'+MD.first+'" max="'+MD.last+'" value="'+CMP.bTo+'">'+
+      '<span class="cmp-days" id="cmpBD"></span></div>'+
+    '<div class="cmp-row cmp-pre"><span class="cmp-lbl">快捷预设</span><span class="seg" id="cmpPreset">'+pg+'</span>'+
+      '<span class="note">可手动改任意起止日（精确到日，支持单日对比）；改日期即自动重算</span></div>'+
+    '<span class="cmp-static" id="cmpStatic"></span>'+
+    '</div>';
+}
+function cmpApplyPreset(k){
+  var dmax=MD.last, dmin=MD.first;
+  function shift(ds,days){ var d=new Date(ds+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+days); return d.toISOString().slice(0,10); }
+  function clamp(ds){ return ds<dmin?dmin:(ds>dmax?dmax:ds); }
+  if(k==='last2w'){
+    var f=(typeof wkFullWeeks==='function')?wkFullWeeks():[];
+    if(f.length>=2){ var a=f[f.length-1],b=f[f.length-2]; CMP={aFrom:a.from,aTo:a.to,bFrom:b.from,bTo:b.to,preset:k}; return; }
+    k='last7';
+  }
+  if(k==='last7'){ CMP={aFrom:shift(dmax,-6),aTo:dmax,bFrom:shift(dmax,-13),bTo:shift(dmax,-7),preset:'last7'}; return; }
+  if(k==='last30'){ CMP={aFrom:shift(dmax,-29),aTo:dmax,bFrom:shift(dmax,-59),bTo:shift(dmax,-30),preset:'last30'}; return; }
+  if(k==='month'){
+    var y=dmax.slice(0,4), m=parseInt(dmax.slice(5,7),10);
+    var cmStart=y+'-'+(m<10?'0':'')+m+'-01', pmEnd=shift(cmStart,-1), pmStart=pmEnd.slice(0,7)+'-01';
+    CMP={aFrom:cmStart,aTo:dmax,bFrom:pmStart,bTo:pmEnd,preset:'month'}; return;
+  }
+  if(k==='promo'){
+    var yr=dmax.slice(0,4);
+    CMP={aFrom:yr+'-05-10',aTo:yr+'-06-18',bFrom:yr+'-10-08',bTo:yr+'-11-14',preset:'promo'}; return;
+  }
+}
+function renderCmp(){
+  if(!CMP) cmpInit();
+  var rowsA=cmpRows(CMP.aFrom,CMP.aTo), rowsB=cmpRows(CMP.bFrom,CMP.bTo);
+  var a=agg(rowsA), b=agg(rowsB), ma=metrics(a), mb=metrics(b);
+  $('#cmpPick').innerHTML=cmpPickerHtml();
+  var ad=cmpDays(CMP.aFrom,CMP.aTo), bd=cmpDays(CMP.bFrom,CMP.bTo);
+  var ae=$('#cmpAD'), be=$('#cmpBD');
+  if(ae) ae.textContent=ad+' 天';
+  if(be) be.textContent=bd+' 天';
+  var st=$('#cmpStatic');
+  if(st) st.textContent='对比周期：A 本期 '+cmpDateStr(CMP.aFrom,CMP.aTo)+'（'+ad+' 天） vs B 对比期 '+cmpDateStr(CMP.bFrom,CMP.bTo)+'（'+bd+' 天）';
+  $('#cmpScope').innerHTML='<span class="tag n">A '+cmpDateStr(CMP.aFrom,CMP.aTo)+' vs B '+cmpDateStr(CMP.bFrom,CMP.bTo)+'</span>';
+
+  if(!rowsA.length && !rowsB.length){
+    ['#cmpOverview','#cmpAud','#cmpComp','#cmpXcat','#cmpTxt'].forEach(function(sel){
+      $(sel).innerHTML='<div class="empty">当前周期下无数据，请调整起止日期</div>';
+    });
+    return;
+  }
+  var dlt=function(x,y){ return (isFinite(x)&&isFinite(y))? x-y : NaN; };
+  var card=function(name,val,prev,cur,prevV,isRate,withDelta){
+    var em;
+    if(withDelta){
+      var dv = isRate? dlt(cur,prevV) : cur-prevV;
+      var cls = !isFinite(dv)? '' : (dv>0.0005?' g':(dv<-0.0005?' b':''));
+      var txt2 = !isFinite(dv)? '无环比' : (isRate? ((dv>0?'+':'')+dv.toFixed(2)+'pt') : ((dv>0?'+':'')+n2(dv)));
+      em='<em class="'+cls.trim()+'">B '+prev+'　环比 '+txt2+'</em>';
+    } else em='<em>B 组 '+prev+'</em>';
+    return '<div class="ac"><i>'+name+'</i><b>'+val+'</b>'+em+'</div>';
+  };
+  $('#cmpOverview').innerHTML='<div class="adj-head">'+
+    card('ROI（核心环比）', roiF(ma.roi), roiF(mb.roi), ma.roi, mb.roi, false, true)+
+    card('新客占比', pc(ma.newr), pc(mb.newr), ma.newr*100, mb.newr*100, true, true)+
+    card('付款转化率', pc(ma.pconv), pc(mb.pconv), ma.pconv*100, mb.pconv*100, true, true)+
+    card('送达成功', nf(a.S), nf(b.S), a.S, b.S, false, false)+
+    card('营销成本(万)', wan(a.K), wan(b.K), a.K, b.K, false, false)+
+    card('付款金额(万)', wan(a.G), wan(b.G), a.G, b.G, false, false)+
+    card('新客数', nf(a.N), nf(b.N), a.N, b.N, false, false)+
+    '</div>'+
+    '<div class="note" style="margin-top:8px">环比核心看 <b>ROI（A ROI − B ROI，点差）</b>与率指标；付款金额、送达、成本、新客数仅列 A/B 规模值，不做绝对值环比。A 组 '+rowsA.length+' 个投放单元、B 组 '+rowsB.length+' 个；'+
+    (ad!==bd? '<b>两组天数不同（'+ad+' vs '+bd+' 天），量级不可直接比，请重点看 ROI 与占比。</b>' : '两组天数相同。')+'</div>';
+  $('#cmpAud').innerHTML=cmpDimPanel('cmpTblAud',rowsA,rowsB,4,'aud',null,null,'投放人群');
+  $('#cmpComp').innerHTML=cmpDimPanel('cmpTblComp',rowsA,rowsB,6,'lv2','竞品品牌',null,'竞品品牌');
+  $('#cmpXcat').innerHTML=
+    '<div class="wk-sub-h"><b>跨品人群整体</b><span class="note">人群分类=跨类目拉新（投放人群=跨品人群）· 先给整体，再拆到细分类目</span></div>'+
+    cmpDimPanel('cmpTblXaud',rowsA,rowsB,4,'aud',null,'跨类目拉新','跨品人群')+
+    cmpDimPanel('cmpTblXcat',rowsA,rowsB,6,'lv2','跨品类目','跨类目拉新','跨品细分类目');
+  $('#cmpTxt').innerHTML=cmpNarrative(rowsA,rowsB,ma,mb,a,b);
+}
+document.addEventListener('change', function(e){
+  var t=e.target;
+  if(!t || !t.id) return;
+  if(/^cmp(AF|AT|BF|BT)$/.test(t.id)){
+    var f=$('#cmpAF').value, to=$('#cmpAT').value, bf=$('#cmpBF').value, bt=$('#cmpBT').value;
+    if(f && to && f>to){ to=f; $('#cmpAT').value=to; }
+    if(bf && bt && bf>bt){ bt=bf; $('#cmpBT').value=bt; }
+    CMP={aFrom:f,aTo:to,bFrom:bf,bTo:bt,preset:''};
+    renderCmp();
+  }
+});
+document.addEventListener('click', function(e){
+  var b=e.target.closest ? e.target.closest('[data-cp]') : null;
+  if(b){ cmpApplyPreset(b.getAttribute('data-cp')); renderCmp(); }
+});
+
 
 /* =========================================================
    14. 导航 / tooltip / toast
    ========================================================= */
 var PANELS=[
-  {id:'p-ov',t:'数据总览'},{id:'p-month',t:'月度分析'},{id:'p-phase',t:'大促 vs 日销'},{id:'p-dir',t:'营销方向'},{id:'p-cat',t:'人群分类'},
+  {id:'p-ov',t:'数据总览'},{id:'p-month',t:'月度分析'},{id:'p-week',t:'周维度对比'},{id:'p-cmp',t:'周期环比'},{id:'p-phase',t:'大促 vs 日销'},{id:'p-eb',t:'电子围栏'},{id:'p-dir',t:'营销方向'},{id:'p-cat',t:'人群分类'},
   {id:'p-seg',t:'细分结构'},{id:'p-sku',t:'主推品'},{id:'p-sp',t:'专项试验'},
   {id:'p-cp',t:'文案效果'},{id:'p-ex',t:'文案示例'},{id:'p-an',t:'文字分析'}
 ];
